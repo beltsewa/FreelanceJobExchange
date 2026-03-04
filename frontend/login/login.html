@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход | ProQuik - Фриланс-биржа</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Левая колонка с информацией -->
+        <div class="info-section">
+            <div class="logo">
+                <h1>ProQuik</h1>
+                <p>Фриланс-биржа нового поколения</p>
+            </div>
+            <div class="features">
+                <h2>Добро пожаловать!</h2>
+                <ul>
+                    <li>✓ Более 1000 исполнителей</li>
+                    <li>✓ Безопасные сделки с ЮMoney</li>
+                    <li>✓ Удобный поиск заказов</li>
+                    <li>✓ Защита ваших средств</li>
+                </ul>
+            </div>
+            <!-- ПОТОМ УБЕРУ ЭТИ ТЕСТОВЫЕ ДАННЫЕ -->
+            <div class="test-data">
+                <p>Тестовые данные:</p>
+                <p>Заказчик: customer@test.com / 123456</p>
+                <p>Исполнитель: executor@test.com / 123456</p>
+                <p>Админ: admin@test.com / 123456</p>
+            </div>
+        </div>
+
+        <!-- Правая колонка с формой входа -->
+        <div class="login-section">
+            <div class="login-form">
+                <h2>Вход</h2>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="login">Логин, эл. почта или номер телефона</label>
+                        <input type="text" id="login" name="login" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Пароль</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+
+                    <div class="captcha">
+                        <div class="captcha-box">
+                            <input type="checkbox" id="not-robot">
+                            <label for="not-robot">Я не робот</label>
+                        </div>
+                        <div class="captcha-info">
+                            Нажмите, чтобы продолжить
+                            <span class="captcha-brand">SmartCaptcha by Yandex Cloud</span>
+                        </div>
+                    </div>
+
+                    <div class="forgot-password">
+                        <a href="#">Забыли пароль?</a>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Войти</button>
+                        <button type="button" class="btn btn-outline" id="registerBtn">Регистрация</button>
+                    </div>
+                </form>
+
+                <!-- Быстрый вход по ролям (для демо) -->
+                <div class="quick-login">
+                    <p>Быстрый вход (демо):</p>
+                    <div class="role-buttons">
+                        <button class="role-btn" data-role="customer">Заказчик</button>
+                        <button class="role-btn" data-role="executor">Исполнитель</button>
+                        <button class="role-btn" data-role="admin">Администратор</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+</body>
+</html>
