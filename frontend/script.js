@@ -10,12 +10,12 @@ const categories = [
 ];
 
 const users = [
-    { name: "Ирина Попова", specialty: "Web разработчик", rating: 4.9, tasks: 127 },
-    { name: "Юрий Краков", specialty: "UI/UX дизайнер", rating: 4.8, tasks: 89 },
-    { name: "Владислав Иванов", specialty: "Python разработчик", rating: 5.0, tasks: 156 },
-    { name: "Анна Смирнова", specialty: "Копирайтер", rating: 4.7, tasks: 234 },
-    { name: "Михаил Волков", specialty: "SEO специалист", rating: 4.9, tasks: 67 },
-    { name: "Елена Павлова", specialty: "Маркетолог", rating: 4.8, tasks: 112 }
+    { name: "Ирина Попова", specialty: "Web разработчик"},
+    { name: "Юрий Краков", specialty: "UI/UX дизайнер"},
+    { name: "Владислав Иванов", specialty: "Python разработчик"},
+    { name: "Анна Смирнова", specialty: "Копирайтер"},
+    { name: "Михаил Волков", specialty: "SEO специалист"},
+    { name: "Елена Павлова", specialty: "Маркетолог"}
 ];
 
 const tasks = [
@@ -63,7 +63,6 @@ function populateUsers() {
             <div class="user-info">
                 <h4>${user.name}</h4>
                 <p>${user.specialty}</p>
-                <div class="rating">⭐ ${user.rating} • ${user.tasks} работ</div>
             </div>
         `;
         usersGrid.appendChild(card);
@@ -150,28 +149,28 @@ function setupEventListeners() {
     const placeOrderBtn = document.querySelector('.btn-gradient');
     if (placeOrderBtn) {
         placeOrderBtn.addEventListener('click', () => {
-            alert('Функция размещения заказа будет доступна после авторизации как "Заказчик"');
+            window.location.href = 'login/login.html';
         });
     }
     
     const findWorkBtn = document.querySelector('.btn-outline[style*="border-color: #667eea"]');
     if (findWorkBtn) {
         findWorkBtn.addEventListener('click', () => {
-            alert('Переход в раздел поиска работы для исполнителей');
+            window.location.href = 'login/login.html';
         });
     }
     
     const loginBtn = document.querySelector('.btn-outline:not([style*="border-color"])');
     if (loginBtn) {
         loginBtn.addEventListener('click', () => {
-            alert('Открытие формы входа');
+            window.location.href = 'login/login.html';
         });
     }
     
     const registerBtn = document.querySelector('.btn-primary');
     if (registerBtn) {
         registerBtn.addEventListener('click', () => {
-            alert('Открытие формы регистрации (Заказчик / Исполнитель)');
+            window.location.href = 'login/login.html';
         });
     }
     
