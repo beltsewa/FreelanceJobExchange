@@ -24,13 +24,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Имитация входа (в реальном проекте здесь будет запрос к серверу)
         if (login === 'admin@test.com' && password === '123456') {
             alert('Успешный вход! Перенаправление в панель администратора...');
-            window.location.href = 'admin-dashboard.html'; // замените на реальную страницу
+            window.location.href = 'admin-dashboard.html'; 
         } else if (login === 'executor@test.com' && password === '123456') {
             alert('Успешный вход! Перенаправление в кабинет исполнителя...');
-            window.location.href = 'executor-dashboard.html'; // замените на реальную страницу
+            window.location.href = 'executor-dashboard.html'; 
         } else if (login === 'customer@test.com' && password === '123456') {
             alert('Успешный вход! Перенаправление в кабинет заказчика...');
-            window.location.href = 'customer-dashboard.html'; // замените на реальную страницу
+            window.location.href = '../customer/customer-dashboard.html'; 
         } else {
             alert('Неверный логин или пароль');
         }
