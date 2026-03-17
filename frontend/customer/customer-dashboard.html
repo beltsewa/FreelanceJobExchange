@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Личный кабинет заказчика | ProQuik</title>
+    <link rel="shortcuy icon" href="../pro.png" >
     <link rel="stylesheet" href="customer-dashboard.css">
 </head>
 <body>
@@ -17,11 +18,10 @@
             
             <nav class="nav-menu">
                 <ul>
-                    <li class="active"><a href="#dashboard"><span>📊</span> Главная</a></li>
-                    <li><a href="#tasks"><span>📋</span> Мои задания</a></li>
-                    <li><a href="#create-task"><span>➕</span> Создать задание</a></li>
-                    <li><a href="#responses"><span>👥</span> Отклики</a></li>
-                    <li><a href="#messages"><span>💬</span> Сообщения</a></li>
+                    <li><a href="customer-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="create-task.html"><span>➕</span> Создать задание</a></li>
+                    <li><a href="responses.html"><span>👥</span> Отклики</a></li>
                 </ul>
             </nav>
             
@@ -78,7 +78,7 @@
             <section class="quick-actions">
                 <h2>Быстрые действия</h2>
                 <div class="action-buttons">
-                    <button class="action-btn" onclick="location.href='#create-task'">
+                    <button class="action-btn" onclick="location.href='create-task.html'">
                         <span class="action-icon">➕</span>
                         Создать задание
                     </button>
@@ -93,7 +93,7 @@
             <section class="active-tasks">
                 <div class="section-header">
                     <h2>Мои активные задания</h2>
-                    <a href="#all-tasks" class="view-all">Все задания →</a>
+                    <a href="tasks.html" class="view-all">Все задания →</a>
                 </div>
                 
                 <div class="tasks-list">
@@ -106,15 +106,12 @@
                             <div class="task-info">
                                 <span>📁 Сайты</span>
                                 <span>⏰ до 25.03.2026</span>
-                                <span>👤 Исполнитель: Иван П.</span>
                             </div>
                             <div class="task-meta">
                                 <span class="task-budget">Бюджет: 15 000 ₽</span>
-                                <span class="task-responses">5 откликов</span>
                             </div>
                         </div>
                         <div class="task-footer">
-                            <button class="btn-small">Чат с исполнителем</button>
                             <button class="btn-small">Детали задания</button>
                         </div>
                     </div>
@@ -128,16 +125,13 @@
                             <div class="task-info">
                                 <span>📁 Тексты</span>
                                 <span>⏰ до 20.03.2026</span>
-                                <span>👤 3 отклика</span>
                             </div>
                             <div class="task-meta">
                                 <span class="task-budget">Бюджет: 5 000 ₽</span>
-                                <span class="task-responses">3 отклика</span>
                             </div>
                         </div>
                         <div class="task-footer">
-                            <button class="btn-small">Выбрать исполнителя</button>
-                            <button class="btn-small">Редактировать</button>
+                            <button class="btn-small">Детали задания</button>
                         </div>
                     </div>
 
@@ -150,16 +144,13 @@
                             <div class="task-info">
                                 <span>📁 Дизайн</span>
                                 <span>⏰ до 18.03.2026</span>
-                                <span>👤 Исполнитель: Мария К.</span>
                             </div>
                             <div class="task-meta">
                                 <span class="task-budget">Бюджет: 8 000 ₽</span>
-                                <span class="task-payment">Оплата: 8 000 ₽</span>
                             </div>
                         </div>
                         <div class="task-footer">
-                            <button class="btn-small btn-success">Принять работу</button>
-                            <button class="btn-small">Чат</button>
+                            <button class="btn-small">Детали задания</button>
                         </div>
                     </div>
                 </div>
@@ -169,7 +160,7 @@
             <section class="recent-responses">
                 <div class="section-header">
                     <h2>Новые отклики</h2>
-                    <a href="#all-responses" class="view-all">Все отклики →</a>
+                    <a href="responses.html" class="view-all">Все отклики →</a>
                 </div>
                 
                 <div class="responses-list">
@@ -178,7 +169,7 @@
                             <div class="executor-avatar">Д</div>
                             <div class="executor-details">
                                 <h4>Дмитрий Волков</h4>
-                                <p>Web разработчик • Рейтинг 4.9</p>
+                                <p>Web разработчик</p>
                             </div>
                         </div>
                         <div class="response-details">
@@ -187,7 +178,6 @@
                         </div>
                         <div class="response-actions">
                             <button class="btn-small btn-success">Выбрать</button>
-                            <button class="btn-small">Профиль</button>
                         </div>
                     </div>
 
@@ -196,7 +186,7 @@
                             <div class="executor-avatar">Е</div>
                             <div class="executor-details">
                                 <h4>Елена Соколова</h4>
-                                <p>Копирайтер • Рейтинг 4.8</p>
+                                <p>Копирайтер</p>
                             </div>
                         </div>
                         <div class="response-details">
@@ -205,7 +195,6 @@
                         </div>
                         <div class="response-actions">
                             <button class="btn-small btn-success">Выбрать</button>
-                            <button class="btn-small">Профиль</button>
                         </div>
                     </div>
                 </div>

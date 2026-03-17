@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание задания | ProQuik</title>
+    <link rel="shortcuy icon" href="../pro.png" >
+    <link rel="stylesheet" href="customer-dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Боковое меню -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Заказчик</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="customer-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="create-task.html"><span>➕</span> Создать задание</a></li>
+                    <li><a href="responses.html"><span>👥</span> Отклики</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3>15 000 ₽</h3>
+                    <button class="btn-deposit" onclick="location.href='deposit.html'">Пополнить</button>
+                </div>
+                <button class="btn-logout" onclick="location.href='login.html'">Выход</button>
+            </div>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Верхняя панель -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Создание нового задания</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile" onclick="location.href='profile.html'">
+                        <div class="avatar">А</div>
+                        <span>Анна Смирнова</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Форма создания задания -->
+            <div style="background: white; padding: 30px; border-radius: 10px;">
+                <form>
+                    <div class="form-group">
+                        <label>Название задания</label>
+                        <input type="text" class="form-control" placeholder="Например: Разработать сайт-визитку" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Категория</label>
+                        <select style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                            <option>Выберите категорию</option>
+                            <option>Сайты</option>
+                            <option>Дизайн</option>
+                            <option>Тексты</option>
+                            <option>Программирование</option>
+                            <option>3D Графика</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Описание задания</label>
+                        <textarea rows="6" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;" placeholder="Подробно опишите, что нужно сделать..."></textarea>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label>Бюджет (₽)</label>
+                            <input type="number" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Срок выполнения (дней)</label>
+                            <input type="number" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-top: 30px;">
+                        <button type="button" class="btn-success" style="padding: 12px 30px; background: #28a745;" onclick="location.href='tasks.html'">Опубликовать</button>
+                        <button type="button" class="btn-outline" style="padding: 12px 30px;" onclick="location.href='customer-dashboard.html'">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
