@@ -29,16 +29,19 @@ public class UserService implements UserDetailsService
     private final String MAIL_REGEX =
             "^\\w+([\\.-]?\\w+)*@\\w+([\\.-]?\\w+)*(\\.\\w{2,3})+$";
 
-    public User addUser(User user) throws ExistsUserException, InvalidEmailException, CannotRegisterUserWithSuchRole {
+    public User addUser(User user) throws ExistsUserException, InvalidEmailException, CannotRegisterUserWithSuchRole, AlreadyExistsEmailException {
         if(user.getRole().getRole().equals("ADMIN"))
             throw new CannotRegisterUserWithSuchRole();
         //проверка уникальности логина пользователя
         if(getUserByLogin(user.getLogin()) == null)
         {
+            if (getUserByEmail(user.getEmail()) != null)
+                throw new AlreadyExistsEmailException();
             if (!user.getEmail().matches(MAIL_REGEX))
                 throw new InvalidEmailException();
             else
             {
+                //шифрование пароля в базе
                 PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
                 String encryptedPassword = passwordEncoder.encode(user.getPassword());
                 user.setPassword(encryptedPassword);
@@ -61,6 +64,19 @@ public class UserService implements UserDetailsService
         for (User user : this.getAllUsers())
         {
             if (user.getLogin().equals(login))
+            {
+                resUser = user;
+            }
+        }
+        return resUser;
+    }
+
+    public User getUserByEmail(String email)
+    {
+        User resUser = null;
+        for (User user : this.getAllUsers())
+        {
+            if (user.getEmail().equals(email))
             {
                 resUser = user;
             }

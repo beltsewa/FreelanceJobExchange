@@ -44,7 +44,7 @@ public class AuthController
     }
 
     @PostMapping("/register")
-    private ResponseEntity<?> register(@RequestBody UserDTO userDTO) throws ExistsUserException, RoleNotFoundException, InvalidEmailException, CannotRegisterUserWithSuchRole {
+    private ResponseEntity<?> register(@RequestBody UserDTO userDTO) throws ExistsUserException, RoleNotFoundException, InvalidEmailException, CannotRegisterUserWithSuchRole, AlreadyExistsEmailException {
         User us = tryRegister(userDTO);
         if (us != null)
         {
@@ -62,7 +62,7 @@ public class AuthController
        return isAuth;
     }
 
-    private User tryRegister(UserDTO user) throws ExistsUserException, RoleNotFoundException, InvalidEmailException, CannotRegisterUserWithSuchRole {
+    private User tryRegister(UserDTO user) throws ExistsUserException, RoleNotFoundException, InvalidEmailException, CannotRegisterUserWithSuchRole, AlreadyExistsEmailException {
         User retUser = userService.ToUserWhenCreating(user);
         if (retUser != null)
         {
@@ -96,6 +96,12 @@ public class AuthController
     private ResponseEntity<?> handleRoleNotFoundException(RoleNotFoundException ex)
     {
         return new ResponseEntity<>("Роль не найдена", HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(AlreadyExistsEmailException.class)
+    private ResponseEntity<?> handleAlreadyExistsEmailException(AlreadyExistsEmailException ex)
+    {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(UserNotFoundException.class)
