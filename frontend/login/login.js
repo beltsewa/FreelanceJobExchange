@@ -27,10 +27,10 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.href = 'admin-dashboard.html'; 
         } else if (login === 'executor@test.com' && password === '123456') {
             alert('Успешный вход! Перенаправление в кабинет исполнителя...');
-            window.location.href = 'executor-dashboard.html'; 
+            window.location.href = '../executor/executor-dashboard.html'; 
         } else if (login === 'customer@test.com' && password === '123456') {
             alert('Успешный вход! Перенаправление в кабинет заказчика...');
-            window.location.href = '../customer/customer-dashboard.html'; 
+            window.location.href = '../customer/customer-dashboard.html';
         } else {
             alert('Неверный логин или пароль');
         }
