@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои задания | ProQuik</title>
+    <link rel="shortcut icon" href="../pro.png">
+    <link rel="stylesheet" href="executor-dashboard.css">
+    <style>
+        .tasks-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .tab-btn {
+            padding: 10px 25px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: all 0.3s;
+            border-radius: 5px;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 10px;
+            color: #999;
+        }
+        
+        .task-card {
+            margin-bottom: 15px;
+        }
+        
+        .task-status.completed {
+            background: #e8f5e9;
+            color: #28a745;
+        }
+        
+        .mark-done-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .mark-done-btn:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Исполнитель</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="executor-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="find-tasks.html"><span>🔍</span> Поиск заказов</a></li>
+                    <li class="active"><a href="my-tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="responses-history.html"><span>📝</span> Мои отклики</a></li>
+                    <li><a href="portfolio.html"><span>🎨</span> О себе</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3>23 500 ₽</h3>
+                    <button class="btn-withdraw">Вывести средства</button>
+                </div>
+                <button class="btn-logout">Выход</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Мои задания</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">И</div>
+                        <span>Иван Петров</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="tasks-tabs">
+                <button class="tab-btn active" data-status="all">Все</button>
+                <button class="tab-btn" data-status="in-progress">В работе</button>
+                <button class="tab-btn" data-status="review">На проверке</button>
+                <button class="tab-btn" data-status="completed">Завершено</button>
+            </div>
+
+            <div id="tasksContainer" class="tasks-list"></div>
+        </main>
+    </div>
+
+    <script>
+        let myTasks = [
+            { id: 1, title: "Разработка сайта-визитки", category: "Сайты", budget: 15000, deadline: "25.04.2026", customer: "Анна С.", status: "in-progress" },
+            { id: 2, title: "Написание статей для блога", category: "Тексты", budget: 8000, deadline: "20.04.2026", customer: "Михаил Д.", status: "review" },
+            { id: 3, title: "Настройка рекламы в Яндекс.Директ", category: "Маркетинг", budget: 12000, deadline: "05.04.2026", customer: "Ольга К.", status: "completed" }
+        ];
+        
+        let currentStatus = 'all';
+        
+        function renderTasks() {
+            let filtered = myTasks;
+            if (currentStatus !== 'all') {
+                filtered = myTasks.filter(t => t.status === currentStatus);
+            }
+            
+            const container = document.getElementById('tasksContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state">📭 Нет заданий в этом разделе</div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(task => `
+                <div class="task-card">
+                    <div class="task-header">
+                        <h3>${task.title}</h3>
+                        <span class="task-status ${task.status === 'in-progress' ? 'in-progress' : task.status === 'review' ? 'review' : 'completed'}">
+                            ${task.status === 'in-progress' ? 'В работе' : task.status === 'review' ? 'На проверке' : 'Завершено'}
+                        </span>
+                    </div>
+                    <div class="task-body">
+                        <div class="task-info">
+                            <span>📁 ${task.category}</span>
+                            <span>⏰ до ${task.deadline}</span>
+                            <span>👤 ${task.customer}</span>
+                            <span>💰 ${task.budget.toLocaleString()} ₽</span>
+                        </div>
+                    </div>
+                    <div class="task-footer">
+                        <button class="btn-small" onclick="viewTaskDetails(${task.id})">📋 Детали</button>
+                        ${task.status === 'in-progress' ? 
+                            `<button class="btn-small btn-success mark-done-btn" onclick="markAsDone(${task.id})">✓ Завершить</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        window.markAsDone = function(taskId) {
+            const task = myTasks.find(t => t.id === taskId);
+            alert(`✓ Задание "${task.title}" отправлено на проверку заказчику ${task.customer}\n\nОжидайте подтверждения.`);
+        };
+        
+  
+        window.viewTaskDetails = function(taskId) {
+            const task = myTasks.find(t => t.id === taskId);
+            alert(`📋 Детали задания:\n\nНазвание: ${task.title}\nКатегория: ${task.category}\nБюджет: ${task.budget.toLocaleString()} ₽\nСрок: ${task.deadline}\nЗаказчик: ${task.customer}\nСтатус: ${task.status === 'in-progress' ? 'В работе' : task.status === 'review' ? 'На проверке' : 'Завершено'}`);
+        };
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentStatus = btn.dataset.status;
+                renderTasks();
+            });
+        });
+        
+        document.querySelector('.btn-withdraw').onclick = () => alert('Вывод средств через ЮMoney. Минимальная сумма: 1000 ₽');
+        document.querySelector('.btn-logout').onclick = () => window.location.href = '../login/login.html';
+        
+        renderTasks();
+    </script>
+</body>
+</html>
