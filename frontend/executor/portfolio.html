@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О себе | ProQuik</title>
+    <link rel="shortcut icon" href="../pro.png">
+    <link rel="stylesheet" href="executor-dashboard.css">
+    <style>
+        .profile-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .profile-header {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+        }
+        
+        .profile-stats {
+            flex: 1;
+        }
+        
+        .profile-stats h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .skill-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .skill-tag .remove {
+            cursor: pointer;
+            color: #999;
+            font-weight: bold;
+        }
+        
+        .skill-tag .remove:hover {
+            color: #dc3545;
+        }
+        
+        .add-skill {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .add-skill input {
+            flex: 1;
+            padding: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .rating-large {
+                justify-content: center;
+            }
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Исполнитель</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="executor-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="find-tasks.html"><span>🔍</span> Поиск заказов</a></li>
+                    <li><a href="my-tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="responses-history.html"><span>📝</span> Мои отклики</a></li>
+                    <li class="active"><a href="portfolio.html"><span>🎨</span> О себе</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3>23 500 ₽</h3>
+                    <button class="btn-withdraw">Вывести средства</button>
+                </div>
+                <button class="btn-logout">Выход</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>О себе</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">И</div>
+                        <span>Иван Петров</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="profile-section">
+                <div class="profile-header">
+                    <div class="profile-avatar-large">И</div>
+                    <div class="profile-stats">
+                        <h2>Иван Петров</h2>
+                        <p>📅 На сайте с: <strong>января 2024</strong></p>
+                        <p>⏱️ Средний срок выполнения: <strong>5 дней</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h3 style="margin-bottom: 20px;">Основная информация</h3>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label>ФИО</label>
+                        <input type="text" id="fullName" value="Иван Петров">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Специализация</label>
+                        <select id="specialization">
+                            <option>Web разработчик</option>
+                            <option>Frontend разработчик</option>
+                            <option selected>Backend разработчик</option>
+                            <option>Fullstack разработчик</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>О себе</label>
+                        <textarea id="about" rows="4">Опытный веб-разработчик с 5-летним стажем. Специализируюсь на создании сайтов на WordPress, React и Vue.js. Выполнил более 50 проектов для клиентов из разных стран. Работаю быстро и качественно, соблюдаю дедлайны. Всегда на связи и готов к правкам.</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Навыки</label>
+                        <div class="skills-container" id="skillsContainer">
+                            <span class="skill-tag">HTML/CSS <span class="remove" onclick="removeSkill(this)">✖</span></span>
+                            <span class="skill-tag">JavaScript <span class="remove" onclick="removeSkill(this)">✖</span></span>
+                            <span class="skill-tag">React <span class="remove" onclick="removeSkill(this)">✖</span></span>
+                            <span class="skill-tag">Vue.js <span class="remove" onclick="removeSkill(this)">✖</span></span>
+                            <span class="skill-tag">WordPress <span class="remove" onclick="removeSkill(this)">✖</span></span>
+                        </div>
+                        <div class="add-skill">
+                            <input type="text" id="newSkill" placeholder="Добавить навык">
+                            <button type="button" class="btn-small" id="addSkillBtn">+ Добавить</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-outline" id="cancelBtn">Отмена</button>
+                        <button type="submit" class="btn-primary">Сохранить изменения</button>
+                    </div>
+                </form>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="portfolioModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 20px;">➕ Добавить работу</h3>
+            <div class="form-group">
+                <label>Название работы</label>
+                <input type="text" id="workTitle" placeholder="Например: Разработка сайта">
+            </div>
+            <div class="form-group">
+                <label>Описание</label>
+                <textarea id="workDescription" rows="3" placeholder="Краткое описание выполненной работы"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                <button class="btn-outline" id="closeModalBtn">Отмена</button>
+                <button class="btn-primary" id="saveWorkBtn">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function removeSkill(element) {
+            element.closest('.skill-tag').remove();
+        }
+        
+        document.getElementById('addSkillBtn').addEventListener('click', () => {
+            const input = document.getElementById('newSkill');
+            const skill = input.value.trim();
+            if (skill) {
+                const container = document.getElementById('skillsContainer');
+                const tag = document.createElement('span');
+                tag.className = 'skill-tag';
+                tag.innerHTML = `${skill} <span class="remove" onclick="removeSkill(this)">✖</span>`;
+                container.appendChild(tag);
+                input.value = '';
+            }
+        });
+        
+        document.getElementById('profileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('✓ Информация сохранена!');
+        });
+        
+        document.getElementById('cancelBtn').addEventListener('click', () => {
+            if (confirm('Отменить изменения?')) {
+                location.reload();
+            }
+        });
+        
+        const modal = document.getElementById('portfolioModal');
+        document.getElementById('addPortfolioBtn').onclick = () => modal.style.display = 'flex';
+        document.getElementById('closeModalBtn').onclick = () => modal.style.display = 'none';
+        document.getElementById('saveWorkBtn').onclick = () => {
+            const title = document.getElementById('workTitle').value;
+            const desc = document.getElementById('workDescription').value;
+            if (title) {
+                const grid = document.getElementById('portfolioGrid');
+                const newItem = document.createElement('div');
+                newItem.className = 'portfolio-item';
+                newItem.innerHTML = `
+                    <div class="portfolio-preview">🎨</div>
+                    <div class="portfolio-info">
+                        <h4>${title}</h4>
+                        <p>${desc || 'Новая работа'}</p>
+                    </div>
+                    <button class="delete-portfolio" onclick="deletePortfolio(this)">✖</button>
+                `;
+                grid.appendChild(newItem);
+                alert(`✓ Работа "${title}" добавлена!`);
+                modal.style.display = 'none';
+                document.getElementById('workTitle').value = '';
+                document.getElementById('workDescription').value = '';
+            } else {
+                alert('Введите название работы');
+            }
+        };
+        
+        window.deletePortfolio = function(btn) {
+            if (confirm('Удалить эту работу из портфолио?')) {
+                btn.closest('.portfolio-item').remove();
+            }
+        };
+        
+        modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+        
+        document.querySelector('.btn-withdraw').onclick = () => alert('Вывод средств через ЮMoney. Минимальная сумма: 1000 ₽');
+        document.querySelector('.btn-logout').onclick = () => window.location.href = '../login/login.html';
+    </script>
+</body>
+</html>
