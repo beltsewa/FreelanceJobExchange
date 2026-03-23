@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Имитация входа (в реальном проекте здесь будет запрос к серверу)
         if (login === 'admin@test.com' && password === '123456') {
             alert('Успешный вход! Перенаправление в панель администратора...');
-            window.location.href = 'admin-dashboard.html'; 
+            window.location.href = '../admin/admin-dashboard.html'; 
         } else if (login === 'executor@test.com' && password === '123456') {
             alert('Успешный вход! Перенаправление в кабинет исполнителя...');
             window.location.href = '../executor/executor-dashboard.html'; 
