@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная | Панель администратора | ProQuik</title>
+    <link rel="shortcut icon" href="../pro.png">
+    <link rel="stylesheet" href="admin-dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Администратор</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li class="active"><a href="admin-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="admin-users.html"><span>👥</span> Пользователи</a></li>
+                    <li><a href="admin-tasks.html"><span>📋</span> Задания</a></li>
+                    <li><a href="admin-complaints.html"><span>⚠️</span> Жалобы</a></li>
+                    <li><a href="admin-finance.html"><span>💰</span> Финансы</a></li>
+                    <li><a href="admin-settings.html"><span>⚙️</span> Настройки</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="platform-fee">
+                    <p>Комиссия платформы</p>
+                    <h3 id="platformFeeValue">10%</h3>
+                    <button class="btn-fee" onclick="editFee()">Изменить</button>
+                </div>
+                <button class="btn-logout">Выход</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Главная</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">А</div>
+                        <span>Администратор</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <h3>Всего пользователей</h3>
+                    <p class="stat-number" id="totalUsers">0</p>
+                    <span class="stat-trend" id="usersTrend">Заказчиков: 0 | Исполнителей: 0</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Всего заданий</h3>
+                    <p class="stat-number" id="totalTasks">0</p>
+                    <span class="stat-trend" id="tasksTrend">Активных: 0 | Завершено: 0</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Общая сумма сделок</h3>
+                    <p class="stat-number" id="totalAmount">0 ₽</p>
+                    <span class="stat-trend" id="commissionAmount">Комиссия: 0 ₽</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Активные жалобы</h3>
+                    <p class="stat-number" id="activeComplaints">0</p>
+                    <span class="stat-trend">Требуют рассмотрения</span>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <h3>Быстрые действия</h3>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="location.href='admin-users.html'">
+                        <span class="action-icon">👥</span>
+                        Управление пользователями
+                    </button>
+                    <button class="action-btn" onclick="location.href='admin-complaints.html'">
+                        <span class="action-icon">⚠️</span>
+                        Рассмотреть жалобы
+                    </button>
+                    <button class="action-btn" onclick="location.href='admin-settings.html'">
+                        <span class="action-icon">⚙️</span>
+                        Настройки платформы
+                    </button>
+                </div>
+            </div>
+
+            <div class="recent-section">
+                <div class="section-header">
+                    <h2>Последние жалобы</h2>
+                    <a href="admin-complaints.html" class="view-all">Все жалобы →</a>
+                </div>
+                <div id="recentComplaints" class="complaints-list"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="feeModal" class="modal">
+        <div class="modal-content">
+            <h3>Настройка комиссии платформы</h3>
+            <div class="form-group" style="margin-top: 20px;">
+                <label>Комиссия (%)</label>
+                <input type="number" id="feeInput" step="0.5" min="0" max="30" value="10">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-small" onclick="closeFeeModal()">Отмена</button>
+                <button class="btn-small btn-success" onclick="saveFee()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-dashboard.js"></script>
+</body>
+</html>

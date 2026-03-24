@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки | Панель администратора | ProQuik</title>
+    <link rel="shortcut icon" href="../pro.png">
+    <link rel="stylesheet" href="admin-dashboard.css">
+    <style>
+        .settings-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+        }
+        
+        .settings-form h3 {
+            margin-bottom: 20px;
+        }
+        
+        .settings-form .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .settings-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .settings-form input,
+        .settings-form select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .settings-form button {
+            margin-top: 20px;
+            padding: 12px 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Администратор</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="admin-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="admin-users.html"><span>👥</span> Пользователи</a></li>
+                    <li><a href="admin-tasks.html"><span>📋</span> Задания</a></li>
+                    <li><a href="admin-complaints.html"><span>⚠️</span> Жалобы</a></li>
+                    <li><a href="admin-finance.html"><span>💰</span> Финансы</a></li>
+                    <li class="active"><a href="admin-settings.html"><span>⚙️</span> Настройки</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="platform-fee">
+                    <p>Комиссия платформы</p>
+                    <h3 id="platformFeeValue">10%</h3>
+                    <button class="btn-fee" onclick="editFee()">Изменить</button>
+                </div>
+                <button class="btn-logout">Выход</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Настройки платформы</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">А</div>
+                        <span>Администратор</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="settings-form">
+                <h3>Основные настройки</h3>
+                
+                <div class="form-group">
+                    <label>Комиссия платформы (%)</label>
+                    <input type="number" id="settingsFee" step="0.5" min="0" max="30" value="10">
+                </div>
+                
+                <div class="form-group">
+                    <label>Минимальная сумма вывода (₽)</label>
+                    <input type="number" id="minWithdraw" value="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label>Модерация заданий</label>
+                    <select id="moderationEnabled">
+                        <option value="auto">Автоматическая</option>
+                        <option value="manual" selected>Ручная модерация</option>
+                    </select>
+                </div>
+                
+                <button class="btn-success" onclick="saveSettings()">Сохранить настройки</button>
+            </div>
+        </main>
+    </div>
+
+    <div id="feeModal" class="modal">
+        <div class="modal-content">
+            <h3>Настройка комиссии платформы</h3>
+            <div class="form-group">
+                <label>Комиссия (%)</label>
+                <input type="number" id="feeInput" step="0.5" min="0" max="30" value="10">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-small" onclick="closeFeeModal()">Отмена</button>
+                <button class="btn-small btn-success" onclick="saveFee()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-dashboard.js"></script>
+</body>
+</html>
