@@ -1,0 +1,25 @@
+version: "2"
+
+services:
+  app:
+    image: "user-service"
+    build:
+      context: .
+    container_name: app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/freelanceJobDatabase
+      - SPRING_LIQUIBASE=jdbc:postgresql://db:5432/freelanceJobDatabase
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=xQFs+j3gs,:N7b3#
+  db:
+    image: "postgres:latest"
+    container_name: db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=xQFs+j3gs,:N7b3#
+      - POSTGRES_DB=freelanceJobDatabase
+      - PORT=5432

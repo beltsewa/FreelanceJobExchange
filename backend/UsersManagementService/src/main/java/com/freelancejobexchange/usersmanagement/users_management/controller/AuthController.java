@@ -1,6 +1,5 @@
 package com.freelancejobexchange.usersmanagement.users_management.controller;
 
-import com.freelanceJobExchange.usersManagement.EmailSender;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.JwtRequestLogIn;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.JwtResponse;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.UserDTO;
