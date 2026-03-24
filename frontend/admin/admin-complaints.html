@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жалобы | Панель администратора | ProQuik</title>
+    <link rel="shortcut icon" href="../pro.png">
+    <link rel="stylesheet" href="admin-dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Администратор</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="admin-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="admin-users.html"><span>👥</span> Пользователи</a></li>
+                    <li><a href="admin-tasks.html"><span>📋</span> Задания</a></li>
+                    <li class="active"><a href="admin-complaints.html"><span>⚠️</span> Жалобы</a></li>
+                    <li><a href="admin-finance.html"><span>💰</span> Финансы</a></li>
+                    <li><a href="admin-settings.html"><span>⚙️</span> Настройки</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="platform-fee">
+                    <p>Комиссия платформы</p>
+                    <h3 id="platformFeeValue">10%</h3>
+                    <button class="btn-fee" onclick="editFee()">Изменить</button>
+                </div>
+                <button class="btn-logout">Выход</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Рассмотрение жалоб</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">А</div>
+                        <span>Администратор</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="filters-section">
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label>Статус</label>
+                        <select id="statusFilter">
+                            <option value="all">Все</option>
+                            <option value="pending">Ожидают рассмотрения</option>
+                            <option value="resolved">Рассмотренные</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-buttons">
+                    <button class="btn-small" id="resetFilters">Сбросить</button>
+                </div>
+            </div>
+
+            <div class="complaints-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>От кого</th>
+                            <th>На кого</th>
+                            <th>Тип жалобы</th>
+                            <th>Описание</th>
+                            <th>Дата</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="complaintsTableBody"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <div id="complaintModal" class="modal">
+        <div class="modal-content">
+            <h3>Рассмотрение жалобы</h3>
+            <div id="complaintDetails"></div>
+            <div class="modal-actions">
+                <button class="btn-small" id="rejectComplaintBtn">Отклонить жалобу</button>
+                <button class="btn-small btn-ban" id="blockUserBtn">Заблокировать пользователя</button>
+                <button class="btn-small btn-delete" id="deleteTaskBtn">Удалить задание</button>
+                <button class="btn-small" onclick="closeComplaintModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="feeModal" class="modal">
+        <div class="modal-content">
+            <h3>Настройка комиссии платформы</h3>
+            <div class="form-group">
+                <label>Комиссия (%)</label>
+                <input type="number" id="feeInput" step="0.5" min="0" max="30" value="10">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-small" onclick="closeFeeModal()">Отмена</button>
+                <button class="btn-small btn-success" onclick="saveFee()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-dashboard.js"></script>
+</body>
+</html>

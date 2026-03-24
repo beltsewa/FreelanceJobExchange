@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Финансы | Панель администратора | ProQuik</title>
+    <link rel="shortcut icon" href="../pro.png">
+    <link rel="stylesheet" href="admin-dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Администратор</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="admin-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="admin-users.html"><span>👥</span> Пользователи</a></li>
+                    <li><a href="admin-tasks.html"><span>📋</span> Задания</a></li>
+                    <li><a href="admin-complaints.html"><span>⚠️</span> Жалобы</a></li>
+                    <li class="active"><a href="admin-finance.html"><span>💰</span> Финансы</a></li>
+                    <li><a href="admin-settings.html"><span>⚙️</span> Настройки</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="platform-fee">
+                    <p>Комиссия платформы</p>
+                    <h3 id="platformFeeValue">10%</h3>
+                    <button class="btn-fee" onclick="editFee()">Изменить</button>
+                </div>
+                <button class="btn-logout">Выход</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Финансовая отчетность</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">А</div>
+                        <span>Администратор</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <h3>Общая сумма сделок</h3>
+                    <p class="stat-number" id="totalAmount">0 ₽</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Комиссия платформы</h3>
+                    <p class="stat-number" id="commissionPercent">10%</p>
+                    <span id="commissionAmount" style="font-size: 14px; color: #28a745;">0 ₽</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Доход платформы</h3>
+                    <p class="stat-number" id="platformRevenue">0 ₽</p>
+                </div>
+            </div>
+
+            <div class="transactions-section">
+                <div class="section-header">
+                    <h2>История транзакций</h2>
+                </div>
+                <div id="transactionsList" class="transactions-list">
+                    <div class="empty-state">История транзакций будет отображаться здесь</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="feeModal" class="modal">
+        <div class="modal-content">
+            <h3>Настройка комиссии платформы</h3>
+            <div class="form-group">
+                <label>Комиссия (%)</label>
+                <input type="number" id="feeInput" step="0.5" min="0" max="30" value="10">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-small" onclick="closeFeeModal()">Отмена</button>
+                <button class="btn-small btn-success" onclick="saveFee()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-dashboard.js"></script>
+</body>
+</html>
