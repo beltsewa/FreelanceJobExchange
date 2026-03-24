@@ -4,6 +4,7 @@ import com.freelancejobexchange.usersmanagement.users_management.DTO.UserRespons
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.*;
 import com.freelancejobexchange.usersmanagement.users_management.entity.User;
 import com.freelancejobexchange.usersmanagement.users_management.service.UserService;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/users")
+
 public class UserController
 {
     private final UserService userService;
