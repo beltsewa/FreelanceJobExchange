@@ -49,11 +49,16 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
             throws Exception
     {
         http.csrf().disable()
-            .authorizeRequests().antMatchers("/authentification/register", "/authentification/login").permitAll()
-            .antMatchers("/authentification/admin").hasRole("ADMIN")
-            .antMatchers("/authentification/customer").hasRole("CUSTOMER")
-            .antMatchers("/authentification/contractor").hasRole("CONTRACTOR")
-            .anyRequest().authenticated()
+            .authorizeRequests().antMatchers("/authentification/register", "/authentification/login", "/users/getAllContractors", "/users/getAllCustomers").permitAll()
+            .antMatchers("/authentification/admin").hasAuthority("ADMIN")
+            .antMatchers("/authentification/customer").hasAuthority("CUSTOMER")
+            .antMatchers("/authentification/contractor").hasAuthority("CONTRACTOR")
+            .antMatchers("/users/confirmUserEmail",
+                                    "/users/addUserProfileDescription",
+                                    "/users/editUserPassword",
+                                    "/users/editUserLogin",
+                                    "/users/editUserEmail").authenticated()
+//            .anyRequest().authenticated()
             .and()
             .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
         ;

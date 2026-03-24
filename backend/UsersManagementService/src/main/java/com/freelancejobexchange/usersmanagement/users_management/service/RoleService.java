@@ -4,7 +4,7 @@ package com.freelancejobexchange.usersmanagement.users_management.service;
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.RoleNotFoundException;
 import com.freelancejobexchange.usersmanagement.users_management.handle.Response;
 import com.freelancejobexchange.usersmanagement.users_management.handle.ResponseCode;
-import com.freelancejobexchange.usersmanagement.users_management.model.Role;
+import com.freelancejobexchange.usersmanagement.users_management.entity.Role;
 import com.freelancejobexchange.usersmanagement.users_management.repository.RoleRepository;
 import org.springframework.stereotype.Service;
 
@@ -42,7 +42,7 @@ public class RoleService
         Role resRole = null;
         for (Role role : this.getAllRoles())
         {
-            if (role.getRole().equals(name))
+            if (role.getRole().equals(name.toUpperCase()))
             {
                 resRole = role;
             }

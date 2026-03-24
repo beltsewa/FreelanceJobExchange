@@ -1,6 +1,6 @@
 package com.freelancejobexchange.usersmanagement.users_management.exceptions;
 
-import com.freelancejobexchange.usersmanagement.users_management.model.User;
+import com.freelancejobexchange.usersmanagement.users_management.entity.User;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
@@ -9,6 +9,6 @@ public class ExistsUserException extends Exception
 {
     public ExistsUserException(User user)
     {
-        super("User " + user.getLogin() + "already exists");
+        super("Пользователь " + user.getLogin() + "уже существует");
     }
 }

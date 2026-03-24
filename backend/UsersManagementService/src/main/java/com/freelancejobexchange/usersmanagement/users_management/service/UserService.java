@@ -2,12 +2,10 @@ package com.freelancejobexchange.usersmanagement.users_management.service;
 
 import com.freelancejobexchange.usersmanagement.users_management.DTO.UserDTO;
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.*;
-import com.freelancejobexchange.usersmanagement.users_management.model.Role;
-import com.freelancejobexchange.usersmanagement.users_management.model.User;
+import com.freelancejobexchange.usersmanagement.users_management.entity.Role;
+import com.freelancejobexchange.usersmanagement.users_management.entity.User;
 import com.freelancejobexchange.usersmanagement.users_management.repository.UserRepository;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -15,6 +13,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -25,18 +24,28 @@ public class UserService implements UserDetailsService
     private final UserRepository userRepository;
     private final RoleService roleService;
 
-
     private final String MAIL_REGEX =
             "^\\w+([\\.-]?\\w+)*@\\w+([\\.-]?\\w+)*(\\.\\w{2,3})+$";
 
-    public User addUser(User user) throws ExistsUserException, InvalidEmailException, CannotRegisterUserWithSuchRole, AlreadyExistsEmailException {
-        if(user.getRole().getRole().equals("ADMIN"))
+    public User addUser(User user)
+            throws ExistsUserException,
+            InvalidEmailException,
+            CannotRegisterUserWithSuchRole,
+            AlreadyExistsEmailException,
+            BlankFieldException {
+        checkFields(user.getLogin(), user.getPassword(), user.getRole().getRole(), user.getEmail());
+        if(user.getRole().getRole().toUpperCase().equals("ADMIN"))
             throw new CannotRegisterUserWithSuchRole();
         //проверка уникальности логина пользователя
-        if(getUserByLogin(user.getLogin()) == null)
+        String login = user.getLogin();
+        //Если не существует пользователя с таким логином
+        if(getUserByLogin(login) == null)
         {
-            if (getUserByEmail(user.getEmail()) != null)
+            //если существует пользователя  стакой почтой
+            String email = user.getEmail();
+            if (getUserByEmail(email) != null)
                 throw new AlreadyExistsEmailException();
+            //если формат почты не соответсвует валидному
             if (!user.getEmail().matches(MAIL_REGEX))
                 throw new InvalidEmailException();
             else
@@ -53,9 +62,28 @@ public class UserService implements UserDetailsService
             throw new ExistsUserException(user);
     }
 
+    public User saveUser(User user)
+    {
+        userRepository.save(user);
+        return user;
+    }
+
     public List<User> getAllUsers()
     {
         return userRepository.findAll();
+    }
+
+    public List<User> getUsersByRole(String role)
+    {
+        List<User> customers = new ArrayList<>();
+        for (User user : getAllUsers())
+        {
+            if(user.getRole().getRole().equals(role)
+                    //&& !user.getIsBlocked()
+            )
+                customers.add(user);
+        }
+        return customers;
     }
 
     public User getUserByLogin(String login)
@@ -86,14 +114,15 @@ public class UserService implements UserDetailsService
 
     public User authUser(String login, String password)
             throws UserNotFoundException,
-            NotValidPasswordException
+            NotValidPasswordException, BlockedUserException
     {
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-//        String encryptedPassword = passwordEncoder.encode(password);
 
         User us = this.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
+        if(us.getIsBlocked() == true)
+            throw new BlockedUserException();
         boolean isMatches = passwordEncoder.matches(password, us.getPassword());
         if (!isMatches)
             throw new NotValidPasswordException();
@@ -101,7 +130,11 @@ public class UserService implements UserDetailsService
             return us;
     }
 
-    public User ToUserWhenCreating(UserDTO userDTO) throws RoleNotFoundException {
+    public User ToUserWhenCreating(UserDTO userDTO)
+            throws RoleNotFoundException,
+            BlankFieldException
+    {
+        checkFields(userDTO.getLogin(), userDTO.getPassword(), userDTO.getRole(), userDTO.getEmail());
         User resUser = new User();
         resUser.setLogin(userDTO.getLogin());
         resUser.setEmail(userDTO.getEmail());
@@ -113,16 +146,24 @@ public class UserService implements UserDetailsService
         return resUser;
     }
 
-
     @Override
-    public UserDetails loadUserByUsername(String s) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String s)
+            throws UsernameNotFoundException
+    {
         User user = getUserByLogin(s);
         if (user == null) {
-            throw new UsernameNotFoundException("Could not find user");
+            throw new UsernameNotFoundException("Пользователь не найден");
         }
-
         return user;
-
     }
 
+    private void checkFields(String login, String password, String role, String email)
+            throws BlankFieldException
+    {
+        if(login == null || login.trim().equals("") ||
+                email == null || email.trim().equals("") ||
+                role == null || role.trim().equals("") ||
+                password == null || password.trim().equals(""))
+            throw new BlankFieldException();
+    }
 }
