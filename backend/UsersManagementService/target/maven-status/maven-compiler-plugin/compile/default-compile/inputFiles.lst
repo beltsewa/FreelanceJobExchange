@@ -2,6 +2,7 @@ B:\freelance job exchange\users_management_service\src\main\java\com\freelancejo
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\config\JwtTokenUtil.java
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\config\SecurityConfig.java
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\controller\AuthController.java
+B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\controller\RoleController.java
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\controller\UserController.java
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\DTO\JwtRequestLogIn.java
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\DTO\JwtResponse.java
@@ -22,6 +23,7 @@ B:\freelance job exchange\users_management_service\src\main\java\com\freelancejo
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\FormatUtil.java
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\handle\Response.java
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\handle\ResponseCode.java
+B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\InitiateUtils.java
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\repository\RoleRepository.java
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\repository\UserRepository.java
 B:\freelance job exchange\users_management_service\src\main\java\com\freelancejobexchange\usersmanagement\users_management\service\RoleService.java

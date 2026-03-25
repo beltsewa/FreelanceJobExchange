@@ -21,8 +21,15 @@ public class Role implements GrantedAuthority
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @Column(name = "role")
+    @Column(name = "role", unique=true)
     private String role;
+
+    public Role(UUID id, String role)
+    {
+        this.id = id;
+        this.role = role;
+    }
+
     @Transient
     @ManyToMany(mappedBy = "roles")
     private Set<User> users;
