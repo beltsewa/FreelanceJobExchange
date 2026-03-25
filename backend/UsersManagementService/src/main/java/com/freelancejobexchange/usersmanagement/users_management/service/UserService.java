@@ -1,11 +1,15 @@
 package com.freelancejobexchange.usersmanagement.users_management.service;
 
 import com.freelancejobexchange.usersmanagement.users_management.DTO.UserDTO;
+import com.freelancejobexchange.usersmanagement.users_management.controller.UserController;
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.*;
 import com.freelancejobexchange.usersmanagement.users_management.entity.Role;
 import com.freelancejobexchange.usersmanagement.users_management.entity.User;
 import com.freelancejobexchange.usersmanagement.users_management.repository.UserRepository;
 import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -21,6 +25,7 @@ import java.util.List;
 @Service("myUserService")
 public class UserService implements UserDetailsService
 {
+    static final Logger logger = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
     private final RoleService roleService;
 
@@ -35,7 +40,11 @@ public class UserService implements UserDetailsService
             BlankFieldException {
         checkFields(user.getLogin(), user.getPassword(), user.getRole().getRole(), user.getEmail());
         if(user.getRole().getRole().toUpperCase().equals("ADMIN"))
+        {
+            logger.info("It is forbidden save user with role ADMIN");
             throw new CannotRegisterUserWithSuchRole();
+        }
+
         //проверка уникальности логина пользователя
         String login = user.getLogin();
         //Если не существует пользователя с таким логином
@@ -54,16 +63,19 @@ public class UserService implements UserDetailsService
                 PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
                 String encryptedPassword = passwordEncoder.encode(user.getPassword());
                 user.setPassword(encryptedPassword);
-                userRepository.save(user);
+                return saveUser(user);
             }
-            return user;
         }
         else
+        {
+            logger.error("User " + user.getLogin() + " already exists");
             throw new ExistsUserException(user);
+        }
     }
 
     public User saveUser(User user)
     {
+        logger.info("User " + user.getLogin() + " successfully saved");
         userRepository.save(user);
         return user;
     }
@@ -78,9 +90,7 @@ public class UserService implements UserDetailsService
         List<User> customers = new ArrayList<>();
         for (User user : getAllUsers())
         {
-            if(user.getRole().getRole().equals(role)
-                    //&& !user.getIsBlocked()
-            )
+            if(user.getRole().getRole().equals(role))
                 customers.add(user);
         }
         return customers;
@@ -97,6 +107,15 @@ public class UserService implements UserDetailsService
             }
         }
         return resUser;
+    }
+
+    public static String getCurrentUserLogin(Authentication authentication)
+            throws UserNotFoundException
+    {
+        if (authentication != null)
+            return authentication.getName();
+        else
+            throw new UserNotFoundException();
     }
 
     public User getUserByEmail(String email)
@@ -120,14 +139,26 @@ public class UserService implements UserDetailsService
 
         User us = this.getUserByLogin(login);
         if (us == null)
+        {
+            logger.error("User " + login + " not found");
             throw new UserNotFoundException();
+        }
         if(us.getIsBlocked() == true)
+        {
+            logger.error("User " + login + " is blocked");
             throw new BlockedUserException();
+        }
         boolean isMatches = passwordEncoder.matches(password, us.getPassword());
         if (!isMatches)
+        {
+            logger.info("Invalid password to user " + login + " entered");
             throw new NotValidPasswordException();
+        }
         else
+        {
+            logger.info(us.getLogin() + " successfully authentificated");
             return us;
+        }
     }
 
     public User ToUserWhenCreating(UserDTO userDTO)
@@ -152,6 +183,7 @@ public class UserService implements UserDetailsService
     {
         User user = getUserByLogin(s);
         if (user == null) {
+            logger.error("User not found");
             throw new UsernameNotFoundException("Пользователь не найден");
         }
         return user;
@@ -164,6 +196,10 @@ public class UserService implements UserDetailsService
                 email == null || email.trim().equals("") ||
                 role == null || role.trim().equals("") ||
                 password == null || password.trim().equals(""))
+        {
+            logger.error("Blank fields in request");
             throw new BlankFieldException();
+        }
+
     }
 }

@@ -1,10 +1,13 @@
 package com.freelancejobexchange.usersmanagement.users_management.controller;
 
 import com.freelancejobexchange.usersmanagement.users_management.DTO.UserResponse;
+import com.freelancejobexchange.usersmanagement.users_management.UsersManagementApplication;
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.*;
 import com.freelancejobexchange.usersmanagement.users_management.entity.User;
 import com.freelancejobexchange.usersmanagement.users_management.service.UserService;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +24,7 @@ import java.util.UUID;
 
 public class UserController
 {
+    static final Logger logger = LoggerFactory.getLogger(UserController.class);
     private final UserService userService;
 
     public UserController(@Qualifier("myUserService") UserService userService)
@@ -46,12 +50,13 @@ public class UserController
     public ResponseEntity<?> editUserLogin(@RequestBody String newLogin, Authentication authentication)
             throws UserNotFoundException
     {
-        String login = getCurrentUserLogin(authentication);
+        String login = userService.getCurrentUserLogin(authentication);
         User us = userService.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
         us.setLogin(newLogin);
         userService.saveUser(us);
+        logger.info("User " + login + " has been edit login to " + us.getLogin());
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -59,12 +64,13 @@ public class UserController
     public ResponseEntity<?> editUserEmail(@RequestBody String newEmail, Authentication authentication)
             throws UserNotFoundException
     {
-        String login = getCurrentUserLogin(authentication);
+        String login = userService.getCurrentUserLogin(authentication);
         User us = userService.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
         us.setEmail(newEmail);
         userService.saveUser(us);
+        logger.info("User " + login + " has been edit email to " + newEmail);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -72,12 +78,13 @@ public class UserController
     public ResponseEntity<?> editUserPassword(@RequestBody String newPassword, Authentication authentication)
             throws UserNotFoundException
     {
-        String login = getCurrentUserLogin(authentication);
+        String login = userService.getCurrentUserLogin(authentication);
         User us = userService.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
         us.setPassword(newPassword);
         userService.saveUser(us);
+        logger.info("User " + login + " has been edit password");
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -85,12 +92,13 @@ public class UserController
     public ResponseEntity<?> editUserProfileDescription(@RequestBody String description, Authentication authentication)
             throws UserNotFoundException
     {
-        String login = getCurrentUserLogin(authentication);
+        String login = userService.getCurrentUserLogin(authentication);
         User us = userService.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
         us.setProfileDescription(description);
         userService.saveUser(us);
+        logger.info("User " + login + " has been edit description to " + us.getProfileDescription());
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -102,16 +110,19 @@ public class UserController
         User us = userService.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
+        logger.info("Request getUserByLoginWithoutDetails " + login + " successfully completed");
         return new UserResponse(us);
     }
 
-    @GetMapping("/getUserByLoginDetail")
-    public User getUserWithDetails(@RequestParam String login)
+    @GetMapping("/getMyProfileDetails")
+    public User getUserWithDetails(Authentication authentication)
             throws UserNotFoundException
     {
+        String login = userService.getCurrentUserLogin(authentication);
         User us = userService.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
+        logger.info("Request /getMyProfileDetails " + login + " successfully completed");
         return us;
     }
 
@@ -126,6 +137,7 @@ public class UserController
         }
         if (userResponses.size() == 0)
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        logger.info("Request /getAllUsers successfully completed");
         return new ResponseEntity<>(userResponses, HttpStatus.OK);
     }
 
@@ -133,6 +145,7 @@ public class UserController
     @GetMapping("/getUserIdByLogin")
     public UUID getUserIdByLogin(@RequestParam String login)
     {
+        logger.info("Request /getUserIdByLogin successfully completed");
         return userService.getUserByLogin(login).getId();
     }
 
@@ -145,11 +158,15 @@ public class UserController
         List<UserResponse> resCustomers = new ArrayList<>();
         List<User> customers = userService.getUsersByRole(ROLE_CUSTOMER);
         if(customers.size() == 0)
+        {
+            logger.info("Request /getAllCustomers successfully completed with code 204");
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        }
         for(User user : customers)
         {
             resCustomers.add(new UserResponse(user));
         }
+        logger.info("Request /getAllCustomers successfully completed");
         return new ResponseEntity(resCustomers, HttpStatus.OK);
     }
 
@@ -159,28 +176,26 @@ public class UserController
         List<UserResponse> resContractors = new ArrayList<>();
         List<User> contractors = userService.getUsersByRole(ROLE_CONTRACTOR);
         if(contractors.size() == 0)
+        {
+            logger.info("Request /getAllContractors successfully completed with code 204");
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        }
         for(User user : contractors)
         {
             resContractors.add(new UserResponse(user));
         }
+        logger.info("Request /getAllContractors successfully completed");
         return new ResponseEntity(resContractors, HttpStatus.OK);
     }
 
-    private String getCurrentUserLogin(Authentication authentication)
-            throws UserNotFoundException
-    {
-        if (authentication != null)
-            return authentication.getName();
-        else
-            throw new UserNotFoundException();
-    }
+
 
     //************************************* EXCEPTIONS HANDLERS *************************************//
 
     @ExceptionHandler(UserNotFoundException.class)
     private ResponseEntity<?>  handleUserNotFoundException(UserNotFoundException ex)
     {
+        logger.error("No such user found");
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
 }

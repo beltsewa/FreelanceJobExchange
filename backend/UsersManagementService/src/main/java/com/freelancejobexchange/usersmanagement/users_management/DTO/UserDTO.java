@@ -1,8 +1,8 @@
 package com.freelancejobexchange.usersmanagement.users_management.DTO;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
-import javax.validation.constraints.NotBlank;
 import java.util.Date;
 @AllArgsConstructor
 @Builder

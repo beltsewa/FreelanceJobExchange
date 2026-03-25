@@ -1,9 +1,9 @@
 package com.freelancejobexchange.usersmanagement.users_management.DTO;
 
+import jakarta.validation.constraints.*;
 import lombok.*;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+
 
 @Getter
 @Setter

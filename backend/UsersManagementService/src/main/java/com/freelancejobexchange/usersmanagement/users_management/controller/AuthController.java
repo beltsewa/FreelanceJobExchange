@@ -3,14 +3,19 @@ package com.freelancejobexchange.usersmanagement.users_management.controller;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.JwtRequestLogIn;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.JwtResponse;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.UserDTO;
+import com.freelancejobexchange.usersmanagement.users_management.UsersManagementApplication;
 import com.freelancejobexchange.usersmanagement.users_management.config.JwtTokenUtil;
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.*;
 import com.freelancejobexchange.usersmanagement.users_management.entity.User;
 import com.freelancejobexchange.usersmanagement.users_management.service.UserService;
+import org.apache.logging.log4j.LogManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,6 +25,7 @@ public class AuthController
     private final JwtTokenUtil jwtTokenUtil;
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
+    static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
     public AuthController(@Qualifier("myUserService") UserService userService,
                           JwtTokenUtil jwtTokenUtil,
@@ -31,12 +37,17 @@ public class AuthController
 
     //************************************* ПОДТВЕРЖДЕНИЕ ПОЧТЫ *************************************//
     @PutMapping("/confirmUserEmail")
-    public ResponseEntity<?> confirmUserEmail(@RequestParam String login)
+    public ResponseEntity<?> confirmUserEmail(Authentication authentication)
             throws UserNotFoundException
     {
+        String login = userService.getCurrentUserLogin(authentication);
+        //EmailSender es = new EmailSender();
+        //es.sendSimpleMessage(userDTO.getEmail(), "Регистрация на портале ProQuik", "Вы зарегистрировались на фриланс-бирже ProQuik. код подтверждения - 0000");
+        logger.info("Request /confirmUserEmail");
         User us = userService.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
+
         us.setIsConfirmed(true);
         userService.saveUser(us);
         return new ResponseEntity<>(HttpStatus.OK);
@@ -54,6 +65,7 @@ public class AuthController
             token = jwtTokenUtil.generateToken(us);
         else
             throw new UserNotFoundException();
+        logger.info("User was authorized");
         return ResponseEntity.ok(new JwtResponse(token));
     }
 
@@ -70,19 +82,22 @@ public class AuthController
         if (us != null)
         {
             String token = jwtTokenUtil.generateToken(us);
-            //EmailSender es = new EmailSender();
-            //es.sendSimpleMessage(userDTO.getEmail(), "Регистрация на портале ProQuik", "Вы зарегистрировались на фриланс-бирже ProQuik. код подтверждения - 0000");
+            logger.info("User " + us.getLogin() + " has been registered");
             return ResponseEntity.ok(new JwtResponse(token));
         }
         else
+            logger.error("User was not registered");
             return new ResponseEntity("Ошибка регистрации", HttpStatus.BAD_REQUEST);
     }
 
     //************************************* ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ АВТОРИЗАЦИИ И РЕГИСТРАЦИИ *************************************//
     private User authenticate(String username, String password)
             throws UserNotFoundException,
-            NotValidPasswordException, BlockedUserException {
+            NotValidPasswordException,
+            BlockedUserException
+    {
        User isAuth = userService.authUser(username, password);
+       logger.info("Try to authentificate " + username);
        return isAuth;
     }
 
@@ -97,8 +112,10 @@ public class AuthController
         User retUser = userService.ToUserWhenCreating(user);
         if (retUser != null) {
             userService.addUser(retUser);
+            logger.info(retUser.getLogin() + " has been registered");
             return retUser;
         }
+        logger.info("User was not registered");
         return null;
     }
 
@@ -125,54 +142,63 @@ public class AuthController
     @ExceptionHandler(RoleNotFoundException.class)
     private ResponseEntity<?> handleRoleNotFoundException(RoleNotFoundException ex)
     {
+        logger.error(ex.getMessage());
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(BlankFieldException.class)
     private ResponseEntity<?> handleBlankFieldException(BlankFieldException ex)
     {
+        logger.error(ex.getMessage());
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(AlreadyExistsEmailException.class)
     private ResponseEntity<?> handleAlreadyExistsEmailException(AlreadyExistsEmailException ex)
     {
+        logger.error(ex.getMessage());
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(UserNotFoundException.class)
     private ResponseEntity<?> handleUserNotFoundException(UserNotFoundException ex)
     {
+        logger.error(ex.getMessage());
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(CannotRegisterUserWithSuchRole.class)
     private ResponseEntity<?> handleCannotRegisterUserWithSuchRole(CannotRegisterUserWithSuchRole ex)
     {
+        logger.error(ex.getMessage());
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(ExistsUserException.class)
     private ResponseEntity<?> handleExistsUserException(ExistsUserException ex)
     {
+        logger.error(ex.getMessage());
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(InvalidEmailException.class)
     private ResponseEntity<?> handleInvalidEmailException(InvalidEmailException ex)
     {
+        logger.error(ex.getMessage());
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(NotValidPasswordException.class)
     private ResponseEntity<?> handleNotValidPasswordException(NotValidPasswordException ex)
     {
+        logger.error(ex.getMessage());
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.LOCKED);
     }
 
     @ExceptionHandler(BlockedUserException.class)
     private ResponseEntity<?> handleBlockedUserException(BlockedUserException ex)
     {
+        logger.error(ex.getMessage());
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.LOCKED);
     }
 }
