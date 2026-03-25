@@ -79,6 +79,11 @@ public class AuthController
             BlankFieldException
     {
         User us = tryRegister(userDTO);
+        if(us.getRole().getRole().toUpperCase().equals("ADMIN"))
+        {
+            logger.info("It is forbidden save user with role ADMIN");
+            throw new CannotRegisterUserWithSuchRole();
+        }
         if (us != null)
         {
             String token = jwtTokenUtil.generateToken(us);

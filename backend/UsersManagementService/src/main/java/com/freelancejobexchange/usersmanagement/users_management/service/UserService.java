@@ -39,11 +39,6 @@ public class UserService implements UserDetailsService
             AlreadyExistsEmailException,
             BlankFieldException {
         checkFields(user.getLogin(), user.getPassword(), user.getRole().getRole(), user.getEmail());
-        if(user.getRole().getRole().toUpperCase().equals("ADMIN"))
-        {
-            logger.info("It is forbidden save user with role ADMIN");
-            throw new CannotRegisterUserWithSuchRole();
-        }
 
         //проверка уникальности логина пользователя
         String login = user.getLogin();
