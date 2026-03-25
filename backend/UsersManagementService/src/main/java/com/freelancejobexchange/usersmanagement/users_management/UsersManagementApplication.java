@@ -15,5 +15,4 @@ public class UsersManagementApplication
         SpringApplication.run(UsersManagementApplication.class, args);
         logger.info("Application started");
     }
-
 }

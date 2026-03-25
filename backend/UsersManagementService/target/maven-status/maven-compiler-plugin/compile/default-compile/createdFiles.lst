@@ -5,7 +5,6 @@ com\freelancejobexchange\usersmanagement\users_management\repository\RoleReposit
 com\freelancejobexchange\usersmanagement\users_management\exceptions\ExistsUserException.class
 com\freelancejobexchange\usersmanagement\users_management\exceptions\AlreadyExistsEmailException.class
 com\freelancejobexchange\usersmanagement\users_management\controller\UserController.class
-com\freelancejobexchange\usersmanagement\users_management\config\WebSecurityConfig.class
 com\freelancejobexchange\usersmanagement\users_management\FormatUtil.class
 com\freelancejobexchange\usersmanagement\users_management\entity\User.class
 com\freelancejobexchange\usersmanagement\users_management\DTO\UserDTO.class
