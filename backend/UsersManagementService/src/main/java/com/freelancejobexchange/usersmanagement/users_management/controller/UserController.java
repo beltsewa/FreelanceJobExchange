@@ -32,19 +32,6 @@ public class UserController
         this.userService = userService;
     }
 
-
-    //************************************* ТЕСТОВЫЙ ЗАПРОС НА ПОЛЧЕНИЕ ЛОГИНА ТЕКУЩЕГО ПОЛЬЗОВАТЕЛЯ *************************************//
-    @GetMapping(value = "/username")
-    @ResponseBody
-    public String currentUserName(Authentication authentication) {
-
-        if (authentication != null)
-            return authentication.getName();
-        else
-            return "";
-    }
-
-
     //************************************* ИЗМЕНЕНИЕ ИНФОРМАЦИИ В ПРОФИЛЕ ПОЛЬЗОВАТЕЛЯ *************************************//
     @PutMapping("/editUserLogin")
     public ResponseEntity<?> editUserLogin(@RequestBody String newLogin, Authentication authentication)
@@ -103,6 +90,27 @@ public class UserController
     }
 
     //************************************* ПОЛУЧЕНИЕ ИНФОРМАЦИИ О ПОЛЬЗОВАТЕЛЕ(-ЯХ) *************************************//
+    @GetMapping("/getMyUsername")
+    @ResponseBody
+    public ResponseEntity<?> currentUserName(Authentication authentication) throws Exception {
+
+        if (authentication != null)
+            return new ResponseEntity<>(userService.getCurrentUserLogin(authentication), HttpStatus.OK);
+        else
+            throw new Exception("Невозможно получить логин текущего пользователя");
+    }
+
+    @GetMapping("/getMyId")
+    public ResponseEntity<UUID> getMyId(Authentication authentication)
+            throws UserNotFoundException
+    {
+        String login = userService.getCurrentUserLogin(authentication);
+        User us = userService.getUserByLogin(login);
+        if (us == null)
+            throw new UserNotFoundException();
+        return new ResponseEntity<>(us.getId(), HttpStatus.OK);
+    }
+
     @GetMapping("/getUserByLogin")
     public UserResponse getUserWithoutDetails(@RequestParam String login)
             throws UserNotFoundException
@@ -197,5 +205,12 @@ public class UserController
     {
         logger.error("No such user found");
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(Exception.class)
+    private ResponseEntity<?>  handleUserNotFoundException(Exception ex)
+    {
+        logger.error("Something error");
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 }
