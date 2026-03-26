@@ -36,22 +36,22 @@ public class AuthController
     }
 
     //************************************* ПОДТВЕРЖДЕНИЕ ПОЧТЫ *************************************//
-    @PutMapping("/confirmUserEmail")
-    public ResponseEntity<?> confirmUserEmail(Authentication authentication)
-            throws UserNotFoundException
-    {
-        String login = userService.getCurrentUserLogin(authentication);
-        //EmailSender es = new EmailSender();
-        //es.sendSimpleMessage(userDTO.getEmail(), "Регистрация на портале ProQuik", "Вы зарегистрировались на фриланс-бирже ProQuik. код подтверждения - 0000");
-        logger.info("Request /confirmUserEmail");
-        User us = userService.getUserByLogin(login);
-        if (us == null)
-            throw new UserNotFoundException();
-
-        us.setIsConfirmed(true);
-        userService.saveUser(us);
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
+//    @PutMapping("/confirmUserEmail")
+//    public ResponseEntity<?> confirmUserEmail(Authentication authentication)
+//            throws UserNotFoundException
+//    {
+//        String login = userService.getCurrentUserLogin(authentication);
+//        //EmailSender es = new EmailSender();
+//        //es.sendSimpleMessage(userDTO.getEmail(), "Регистрация на портале ProQuik", "Вы зарегистрировались на фриланс-бирже ProQuik. код подтверждения - 0000");
+//        logger.info("Request /confirmUserEmail");
+//        User us = userService.getUserByLogin(login);
+//        if (us == null)
+//            throw new UserNotFoundException();
+//
+//        us.setIsConfirmed(true);
+//        userService.saveUser(us);
+//        return new ResponseEntity<>(HttpStatus.OK);
+//    }
 
     //************************************* РЕГИСТРАЦИЯ И АВТОРИЗАЦИЯ *************************************//
 

@@ -1,5 +1,6 @@
 package com.freelancejobexchange.usersmanagement.users_management.controller;
 
+import com.freelancejobexchange.usersmanagement.users_management.DTO.UserDTOResponse;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.UserResponse;
 import com.freelancejobexchange.usersmanagement.users_management.UsersManagementApplication;
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.*;
@@ -100,15 +101,25 @@ public class UserController
             throw new Exception("Невозможно получить логин текущего пользователя");
     }
 
-    @GetMapping("/getMyId")
-    public ResponseEntity<UUID> getMyId(Authentication authentication)
+    @GetMapping("/getMyProfileInfo")
+    public ResponseEntity<?> getMyId(Authentication authentication)
             throws UserNotFoundException
     {
         String login = userService.getCurrentUserLogin(authentication);
         User us = userService.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
-        return new ResponseEntity<>(us.getId(), HttpStatus.OK);
+        return new ResponseEntity<>(new UserDTOResponse(us.getId(), us.getLogin(), us.getRole().getRole()), HttpStatus.OK);
+    }
+
+    @GetMapping("/getLoginById")
+    public ResponseEntity<?> getLoginById(@RequestParam UUID id)
+            throws UserNotFoundException
+    {
+        User us = userService.getUserById(id);
+        if (us == null)
+            throw new UserNotFoundException();
+        return new ResponseEntity<>(us.getLogin(), HttpStatus.OK);
     }
 
     @GetMapping("/getUserByLogin")

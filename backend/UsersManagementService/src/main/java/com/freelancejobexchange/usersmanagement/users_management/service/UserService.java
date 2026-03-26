@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @AllArgsConstructor
 @Service("myUserService")
@@ -124,6 +125,17 @@ public class UserService implements UserDetailsService
             }
         }
         return resUser;
+    }
+
+    public User getUserById(UUID id)
+    {
+        User us = null;
+        for(User u : getAllUsers())
+        {
+            if(u.getId().equals(id))
+                us = u;
+        }
+        return us;
     }
 
     public User authUser(String login, String password)

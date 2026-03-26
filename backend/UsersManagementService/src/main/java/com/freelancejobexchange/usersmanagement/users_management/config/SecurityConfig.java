@@ -41,30 +41,57 @@ public class SecurityConfig
         return new ProviderManager(authenticationProvider);
     }
 
+    private final String[] allUsersAccessDenied =
+            {
+                    "/authentification/register",
+                    "/authentification/login",
+                    "/users/getAllContractors",
+                    "/users/getAllCustomers",
+                    "/api-docs",
+                    "/users/getLoginById"
+            };
+
+    private final String[] onlyAdminsAccessDenied =
+            {
+                    "/authentification/admin"
+            };
+    private final String[] onlyCustomersAccessDenied =
+            {
+                    "/authentification/customer"
+
+            };
+    private final String[] onlyContractorsAccessDenied =
+            {
+                    "/authentification/contractor"
+            };
+    private final String[] onlyAuthorizedAccessDenied =
+            {
+            };
+    private final String[] onlyContractorsAndCustomersAccessDenied =
+            {
+                    "/users/confirmUserEmail",
+                    "/users/addUserProfileDescription",
+                    "/users/editUserPassword",
+                    "/users/editUserLogin",
+                    "/users/editUserEmail",
+                    "/users/getMyId"
+            };
+
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception
     {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                    .requestMatchers(HttpMethod.GET, "/").permitAll() // GET allowed for all
-                    .requestMatchers("/authentification/register",
-                            "/authentification/login",
-                            "/users/getAllContractors",
-                            "/users/getAllCustomers",
-                            "/api-docs")
+                    .requestMatchers(HttpMethod.GET, "/").permitAll()
+                    .requestMatchers(allUsersAccessDenied)
                         .permitAll()
-                    .requestMatchers("/authentification/admin").hasAuthority("ADMIN")
-                    .requestMatchers("/authentification/customer").hasAuthority("CUSTOMER")
-                    .requestMatchers("/authentification/contractor").hasAuthority("CONTRACTOR")
-                    .requestMatchers("/users/confirmUserEmail",
-                            "/users/addUserProfileDescription",
-                            "/users/editUserPassword",
-                            "/users/editUserLogin",
-                            "/users/editUserEmail",
-                            "/users/getMyId")
-                        .authenticated()
-                    .anyRequest().permitAll() // Allow all requests (adjust as needed)
+                    .requestMatchers(onlyAdminsAccessDenied).hasAuthority("ADMIN")
+                    .requestMatchers(onlyCustomersAccessDenied).hasAuthority("CUSTOMER")
+                    .requestMatchers(onlyContractorsAccessDenied).hasAuthority("CONTRACTOR")
+                    .requestMatchers(onlyContractorsAndCustomersAccessDenied).hasAnyAuthority("CUSTOMER", "CONTRACTOR")
+                    .requestMatchers(onlyAuthorizedAccessDenied).authenticated()
+                    .anyRequest().permitAll()
             )
         ;
         http.addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
