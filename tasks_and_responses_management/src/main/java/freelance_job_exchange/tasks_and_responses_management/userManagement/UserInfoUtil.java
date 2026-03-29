@@ -5,6 +5,8 @@ import freelance_job_exchange.tasks_and_responses_management.exceptions.EmptySer
 import freelance_job_exchange.tasks_and_responses_management.exceptions.ErrorResponseException;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.ForbiddenActionException;
 import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -15,6 +17,7 @@ import java.util.UUID;
 
 public class UserInfoUtil
 {
+    static final Logger logger = LoggerFactory.getLogger(UserInfoUtil.class);
     public User authentificateUser(String authHeader) throws ForbiddenActionException, EmptyServerResponseException, ErrorResponseException, IOException {
         if (authHeader == null)
             throw new ForbiddenActionException();
@@ -44,7 +47,7 @@ public class UserInfoUtil
             ForbiddenActionException
     {
         ObjectMapper objectMapper = new ObjectMapper();
-        URL url = new URL("http://localhost:8080/users/getMyProfileInfoIfConfirmed");
+        URL url = new URL("http://172.17.0.1:8080/users/getMyProfileInfoIfConfirmed");
         String result = doRequest(url, authentificationToken);
         //String res = result.replace("\"", "");
         if (result == "" || result == null)
@@ -57,7 +60,7 @@ public class UserInfoUtil
             throws EmptyServerResponseException,
             ErrorResponseException,
             IOException, ForbiddenActionException {
-        URL url = new URL("http://localhost:8080/users/getLoginById?id="+id);
+        URL url = new URL("http://172.17.0.1:8080/users/getLoginById?id="+id);
         String result = doRequest(url, null);
         String res = result.replace("\"", "");
         if (res == "" || res == null)
@@ -69,7 +72,7 @@ public class UserInfoUtil
             throws EmptyServerResponseException,
             ErrorResponseException,
             IOException, ForbiddenActionException {
-        URL url = new URL("http://localhost:8080/users/getUserEmailById?id="+id);
+        URL url = new URL("http://172.17.0.1:8080/users/getUserEmailById?id="+id);
         String result = doRequest(url, null);
         String res = result.replace("\"", "");
         if (res == "" || res == null)
@@ -150,6 +153,7 @@ public class UserInfoUtil
 //            }
 //            reader.close();
 //            connection.disconnect();
+            logger.error(response.toString());
             throw new ErrorResponseException(response.toString());
         }
     }

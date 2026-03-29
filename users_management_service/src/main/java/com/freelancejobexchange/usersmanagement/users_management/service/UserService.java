@@ -53,7 +53,14 @@ public class UserService implements UserDetailsService
             if (!user.getEmail().matches(MAIL_REGEX))
                 throw new InvalidEmailException();
             else
+            {
+                //шифрование пароля в базе
+                PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+                String encryptedPassword = passwordEncoder.encode(user.getPassword());
+                user.setPassword(encryptedPassword);
                 return saveUser(user);
+            }
+
 
         }
         else
@@ -64,6 +71,13 @@ public class UserService implements UserDetailsService
     }
 
     public User saveUser(User user)
+    {
+        logger.info("User " + user.getLogin() + " successfully saved");
+        userRepository.save(user);
+        return user;
+    }
+
+    public User saveUserWithNewPassword(User user)
     {
         logger.info("User " + user.getLogin() + " successfully saved");
         //шифрование пароля в базе

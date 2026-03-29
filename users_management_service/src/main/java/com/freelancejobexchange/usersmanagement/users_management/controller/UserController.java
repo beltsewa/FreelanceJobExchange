@@ -75,7 +75,7 @@ public class UserController
         if (us == null)
             throw new UserNotFoundException();
         us.setPassword(newPassword);
-        userService.saveUser(us);
+        userService.saveUserWithNewPassword(us);
         logger.info("User " + login + " has been edit password");
         return new ResponseEntity<>(HttpStatus.OK);
     }
