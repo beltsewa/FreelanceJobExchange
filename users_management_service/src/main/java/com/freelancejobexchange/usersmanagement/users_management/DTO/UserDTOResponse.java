@@ -15,4 +15,5 @@ public class UserDTOResponse {
     private UUID id;
     private String login;
     private String role;
+    private String email;
 }

@@ -1,14 +1,16 @@
 package com.freelancejobexchange.usersmanagement.users_management.controller;
 
+import com.freelanceJobExchange.usersManagement.EmailSender;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.JwtRequestLogIn;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.JwtResponse;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.UserDTO;
-import com.freelancejobexchange.usersmanagement.users_management.UsersManagementApplication;
 import com.freelancejobexchange.usersmanagement.users_management.config.JwtTokenUtil;
+import com.freelancejobexchange.usersmanagement.users_management.entity.ConfirmationCode;
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.*;
 import com.freelancejobexchange.usersmanagement.users_management.entity.User;
+import com.freelancejobexchange.usersmanagement.users_management.service.ConfirmationCodeService;
 import com.freelancejobexchange.usersmanagement.users_management.service.UserService;
-import org.apache.logging.log4j.LogManager;
+import com.freelancejobexchange.usersmanagement.users_management.utils.FormatUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -24,34 +26,56 @@ public class AuthController
 {
     private final JwtTokenUtil jwtTokenUtil;
     private final UserService userService;
+    private final ConfirmationCodeService confirmationCodeService;
     private final AuthenticationManager authenticationManager;
     static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
     public AuthController(@Qualifier("myUserService") UserService userService,
                           JwtTokenUtil jwtTokenUtil,
-                          AuthenticationManager authenticationManager) {
+                          AuthenticationManager authenticationManager,
+                          ConfirmationCodeService confirmationCodeService)
+    {
         this.jwtTokenUtil = jwtTokenUtil;
         this.userService = userService;
         this.authenticationManager = authenticationManager;
+        this.confirmationCodeService = confirmationCodeService;
     }
 
     //************************************* ПОДТВЕРЖДЕНИЕ ПОЧТЫ *************************************//
-//    @PutMapping("/confirmUserEmail")
-//    public ResponseEntity<?> confirmUserEmail(Authentication authentication)
-//            throws UserNotFoundException
-//    {
-//        String login = userService.getCurrentUserLogin(authentication);
-//        //EmailSender es = new EmailSender();
-//        //es.sendSimpleMessage(userDTO.getEmail(), "Регистрация на портале ProQuik", "Вы зарегистрировались на фриланс-бирже ProQuik. код подтверждения - 0000");
-//        logger.info("Request /confirmUserEmail");
-//        User us = userService.getUserByLogin(login);
-//        if (us == null)
-//            throw new UserNotFoundException();
-//
-//        us.setIsConfirmed(true);
-//        userService.saveUser(us);
-//        return new ResponseEntity<>(HttpStatus.OK);
-//    }
+    @PutMapping("/confirmUserEmail")
+    public ResponseEntity<?> confirmUserEmail(Authentication authentication, @RequestBody String code)
+            throws UserNotFoundException
+    {
+        String login = userService.getCurrentUserLogin(authentication);
+        code = code.replace("\n", "");
+        code = code.replace("\"", "");
+        code = FormatUtil.deleteAllWhitespaces(code);
+        User us = userService.getUserByLogin(login);
+        if (us == null)
+            throw new UserNotFoundException();
+        if(isConfirmationCodeRight(us, code))
+        {
+            us.setIsConfirmed(true);
+            userService.saveUser(us);
+            return new ResponseEntity<>(HttpStatus.OK);
+        }
+        else
+            return new ResponseEntity<>("Неверный код подтверждения", HttpStatus.NOT_FOUND);
+
+    }
+
+    @PostMapping("/sendConfirmEmail")
+    public ResponseEntity<?> sendConfirmEmail(Authentication authentication)
+            throws UserNotFoundException
+    {
+        String login = userService.getCurrentUserLogin(authentication);
+        logger.info("Request /sendConfirmEmail");
+        User us = userService.getUserByLogin(login);
+        if (us == null)
+            throw new UserNotFoundException();
+        sendEmailMessageConfirmation(us);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
 
     //************************************* РЕГИСТРАЦИЯ И АВТОРИЗАЦИЯ *************************************//
 
@@ -79,9 +103,9 @@ public class AuthController
             BlankFieldException
     {
         User us = tryRegister(userDTO);
-        if(us.getRole().getRole().toUpperCase().equals("ADMIN"))
+        if(us.getRole().getRole().toUpperCase().equals("ADMIN") || us.getRole().getRole().toUpperCase().equals("SERVER"))
         {
-            logger.info("It is forbidden save user with role ADMIN");
+            logger.info("It is forbidden save user with role ADMIN or another");
             throw new CannotRegisterUserWithSuchRole();
         }
         if (us != null)
@@ -122,6 +146,21 @@ public class AuthController
         }
         logger.info("User was not registered");
         return null;
+    }
+
+    private void sendEmailMessageConfirmation(User user)
+    {
+        ConfirmationCode code = confirmationCodeService.generateRandomConfirmationCode(user);
+        confirmationCodeService.saveCode(code);
+        EmailSender es = new EmailSender();
+        es.sendSimpleMessage(user.getEmail(), "Регистрация на портале ProQuik", "Вы зарегистрировались на фриланс-бирже ProQuik. код подтверждения - " + code.getCode());
+    }
+
+    private Boolean isConfirmationCodeRight(User user, String code)
+    {
+        if(confirmationCodeService.getActualCodeToEmail(user).equals(code))
+            return true;
+        return false;
     }
 
     //************************************* ТЕСТОВЫЕ ЗАПРОСЫ *************************************//

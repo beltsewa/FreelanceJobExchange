@@ -53,7 +53,8 @@ public class SecurityConfig
 
     private final String[] onlyAdminsAccessDenied =
             {
-                    "/authentification/admin"
+                    "/authentification/admin",
+                    "/users/blockUser"
             };
     private final String[] onlyCustomersAccessDenied =
             {

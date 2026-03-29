@@ -1,7 +1,9 @@
 package freelance_job_exchange.tasks_and_responses_management.controller;
 
+import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseAppealDTO;
 import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseDTO;
 import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseTaskDTO;
+import freelance_job_exchange.tasks_and_responses_management.MyEmailSender;
 import freelance_job_exchange.tasks_and_responses_management.entity.Response;
 import freelance_job_exchange.tasks_and_responses_management.entity.Task;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.*;
@@ -27,6 +29,7 @@ public class ResponseController
     private final ResponseService responseService;
     private final TaskService taskService;
     private final UserInfoUtil userInfo = new UserInfoUtil();
+    private final MyEmailSender emailSender = new MyEmailSender();
 
     @PostMapping("/addResponseToTask")
     public ResponseEntity<?> addResponseToTask(@RequestHeader("Authorization") String authHeader, ResponseDTO responseDTO)
@@ -46,6 +49,10 @@ public class ResponseController
 
         response.setAuthorId(author.getId());
         responseService.addResponseToTask(response);
+        String email = userInfo.getUserEmail(response.getTask().getCustomerId());
+        ResponseTaskDTO responseTaskDTO = responseService.responseToResponseTaskDTO(response);
+        String loginContractor = userInfo.getUserLogin(response.getAuthorId());
+        emailSender.sendMessageAboutNewResponseToTask(email, responseTaskDTO, loginContractor);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -67,6 +74,9 @@ public class ResponseController
 
         response.setAuthorId(author.getId());
         responseService.addResponseToAppeal(response);
+        String email = userInfo.getUserEmail(response.getTask().getCustomerId());
+        ResponseAppealDTO responseAppealDTO = responseService.responseToResponseAppealDTO(response);
+        emailSender.sendMessageAboutNewResponseToAppeal(email, responseAppealDTO);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 

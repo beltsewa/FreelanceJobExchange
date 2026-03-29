@@ -2,6 +2,7 @@ package freelance_job_exchange.tasks_and_responses_management.controller;
 
 import freelance_job_exchange.tasks_and_responses_management.DTO.AppealRequest;
 import freelance_job_exchange.tasks_and_responses_management.DTO.AppealResponse;
+import freelance_job_exchange.tasks_and_responses_management.MyEmailSender;
 import freelance_job_exchange.tasks_and_responses_management.entity.Appeal;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.EmptyServerResponseException;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.ErrorResponseException;
@@ -26,6 +27,7 @@ public class AppealController
 {
     private final AppealService appealService;
     private final UserInfoUtil userInfo = new UserInfoUtil();
+    private final MyEmailSender emailSender = new MyEmailSender();
 
     @PostMapping("/addAppeal")
     public ResponseEntity<?> addNewAppeal(@RequestHeader("Authorization") String authHeader, AppealRequest appealRequest)

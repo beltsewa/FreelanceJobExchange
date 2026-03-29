@@ -3,6 +3,7 @@ package freelance_job_exchange.tasks_and_responses_management.service;
 import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseAppealDTO;
 import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseDTO;
 import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseTaskDTO;
+import freelance_job_exchange.tasks_and_responses_management.MyEmailSender;
 import freelance_job_exchange.tasks_and_responses_management.entity.Appeal;
 import freelance_job_exchange.tasks_and_responses_management.entity.Response;
 import freelance_job_exchange.tasks_and_responses_management.entity.Task;
@@ -25,6 +26,7 @@ public class ResponseService
     private final AppealService appealService;
     private final TaskService taskService;
     private final ResponseRepository responseRepository;
+
 
     public List<Response> getAllActualResponses()
     {
@@ -201,7 +203,12 @@ public class ResponseService
         return res;
     }
 
-    public ResponseTaskDTO responseToResponseTaskDTO(Response response) throws EmptyServerResponseException, ErrorResponseException, IOException, ForbiddenActionException {
+    public ResponseTaskDTO responseToResponseTaskDTO(Response response)
+            throws EmptyServerResponseException,
+            ErrorResponseException,
+            IOException,
+            ForbiddenActionException
+    {
         ResponseTaskDTO responseTaskDTO = new ResponseTaskDTO();
         responseTaskDTO.setComment(response.getComment());
         responseTaskDTO.setTask(taskService.taskToTaskResponse(response.getTask()));

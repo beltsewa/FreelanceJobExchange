@@ -9,6 +9,6 @@ public class ExistsUserException extends Exception
 {
     public ExistsUserException(User user)
     {
-        super("Пользователь " + user.getLogin() + "уже существует");
+        super("Пользователь " + user.getLogin() + " уже существует");
     }
 }

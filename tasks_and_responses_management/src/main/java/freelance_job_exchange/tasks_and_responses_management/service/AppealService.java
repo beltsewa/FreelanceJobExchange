@@ -83,7 +83,8 @@ public class AppealService
         return appeal;
     }
 
-    public AppealResponse appealToAppealResponse(Appeal appeal) throws EmptyServerResponseException, ErrorResponseException, IOException, ForbiddenActionException {
+    public AppealResponse appealToAppealResponse(Appeal appeal) throws EmptyServerResponseException, ErrorResponseException, IOException, ForbiddenActionException
+    {
         AppealResponse appealResponse = new AppealResponse();
         String login = new UserInfoUtil().getUserLogin(appeal.getAuthor());
         appealResponse.setAuthor(login);

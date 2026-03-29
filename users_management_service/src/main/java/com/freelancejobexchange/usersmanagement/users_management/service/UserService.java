@@ -1,7 +1,6 @@
 package com.freelancejobexchange.usersmanagement.users_management.service;
 
 import com.freelancejobexchange.usersmanagement.users_management.DTO.UserDTO;
-import com.freelancejobexchange.usersmanagement.users_management.controller.UserController;
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.*;
 import com.freelancejobexchange.usersmanagement.users_management.entity.Role;
 import com.freelancejobexchange.usersmanagement.users_management.entity.User;
@@ -179,6 +178,7 @@ public class UserService implements UserDetailsService
         resUser.setPassword(userDTO.getPassword());
         resUser.setIsBlocked(false);
         resUser.setRegistrationDate(new Date());
+        resUser.setIsConfirmed(false);
         Role r = roleService.getByRoleName(userDTO.getRole());
         resUser.setRole(r);
         return resUser;

@@ -2,18 +2,16 @@ package com.freelancejobexchange.usersmanagement.users_management.controller;
 
 import com.freelancejobexchange.usersmanagement.users_management.DTO.UserDTOResponse;
 import com.freelancejobexchange.usersmanagement.users_management.DTO.UserResponse;
-import com.freelancejobexchange.usersmanagement.users_management.UsersManagementApplication;
+import com.freelancejobexchange.usersmanagement.users_management.MyEmailSender;
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.*;
 import com.freelancejobexchange.usersmanagement.users_management.entity.User;
 import com.freelancejobexchange.usersmanagement.users_management.service.UserService;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -22,11 +20,11 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/users")
-
 public class UserController
 {
     static final Logger logger = LoggerFactory.getLogger(UserController.class);
     private final UserService userService;
+    private final MyEmailSender emailSender = new MyEmailSender();
 
     public UserController(@Qualifier("myUserService") UserService userService)
     {
@@ -38,6 +36,7 @@ public class UserController
     public ResponseEntity<?> editUserLogin(@RequestBody String newLogin, Authentication authentication)
             throws UserNotFoundException
     {
+
         String login = userService.getCurrentUserLogin(authentication);
         User us = userService.getUserByLogin(login);
         if (us == null)
@@ -91,17 +90,8 @@ public class UserController
     }
 
     //************************************* ПОЛУЧЕНИЕ ИНФОРМАЦИИ О ПОЛЬЗОВАТЕЛЕ(-ЯХ) *************************************//
-    @GetMapping("/getMyUsername")
-    @ResponseBody
-    public ResponseEntity<?> currentUserName(Authentication authentication) throws Exception {
 
-        if (authentication != null)
-            return new ResponseEntity<>(userService.getCurrentUserLogin(authentication), HttpStatus.OK);
-        else
-            throw new Exception("Невозможно получить логин текущего пользователя");
-    }
-
-    @GetMapping("/getMyProfileInfo")
+    @GetMapping("/getMyProfileInfoIfConfirmed")
     public ResponseEntity<?> getMyId(Authentication authentication)
             throws UserNotFoundException
     {
@@ -109,7 +99,9 @@ public class UserController
         User us = userService.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
-        return new ResponseEntity<>(new UserDTOResponse(us.getId(), us.getLogin(), us.getRole().getRole()), HttpStatus.OK);
+        if(us.getIsConfirmed() == false)
+            return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+        return new ResponseEntity<>(new UserDTOResponse(us.getId(), us.getLogin(), us.getRole().getRole(), us.getEmail()), HttpStatus.OK);
     }
 
     @GetMapping("/getLoginById")
@@ -120,6 +112,16 @@ public class UserController
         if (us == null)
             throw new UserNotFoundException();
         return new ResponseEntity<>(us.getLogin(), HttpStatus.OK);
+    }
+
+    @GetMapping("/getUserEmailById")
+    public ResponseEntity<?> getUserEmailById(Authentication authentication, @RequestParam UUID id)
+            throws UserNotFoundException
+    {
+        User us = userService.getUserById(id);
+        if (us == null)
+            throw new UserNotFoundException();
+        return new ResponseEntity<>(us.getEmail(), HttpStatus.OK);
     }
 
     @GetMapping("/getUserByLogin")
@@ -145,27 +147,19 @@ public class UserController
         return us;
     }
 
-    @GetMapping("/getAllUsers")
-    public ResponseEntity<?> getAllUsersResponse()
-    {
-        List<User> users = userService.getAllUsers();
-        List<UserResponse> userResponses = new ArrayList<>();
-        for (User user : users)
-        {
-            userResponses.add(new UserResponse(user));
-        }
-        if (userResponses.size() == 0)
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        logger.info("Request /getAllUsers successfully completed");
-        return new ResponseEntity<>(userResponses, HttpStatus.OK);
-    }
-
-
-    @GetMapping("/getUserIdByLogin")
-    public UUID getUserIdByLogin(@RequestParam String login)
-    {
-        logger.info("Request /getUserIdByLogin successfully completed");
-        return userService.getUserByLogin(login).getId();
+    @PutMapping("/blockUser")
+    public ResponseEntity<?> blockUser(Authentication authentication, @RequestBody String comment, @RequestParam String login) throws UserNotFoundException {
+        String authorLogin = userService.getCurrentUserLogin(authentication);
+        User authorUser = userService.getUserByLogin(authorLogin);
+        if (authorUser == null)
+            throw new UserNotFoundException();
+        User us = userService.getUserByLogin(login);
+        if (us == null)
+            throw new UserNotFoundException();
+        emailSender.sendNotificationAboutBlockToUser(us.getEmail(), comment);
+        us.setIsBlocked(true);
+        userService.saveUser(us);
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
     private static final String ROLE_CUSTOMER = "CUSTOMER";
@@ -206,8 +200,6 @@ public class UserController
         logger.info("Request /getAllContractors successfully completed");
         return new ResponseEntity(resContractors, HttpStatus.OK);
     }
-
-
 
     //************************************* EXCEPTIONS HANDLERS *************************************//
 

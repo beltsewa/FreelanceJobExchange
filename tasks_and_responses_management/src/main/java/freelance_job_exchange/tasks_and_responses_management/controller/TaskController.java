@@ -2,6 +2,7 @@ package freelance_job_exchange.tasks_and_responses_management.controller;
 
 import freelance_job_exchange.tasks_and_responses_management.DTO.TaskRequest;
 import freelance_job_exchange.tasks_and_responses_management.DTO.TaskResponse;
+import freelance_job_exchange.tasks_and_responses_management.MyEmailSender;
 import freelance_job_exchange.tasks_and_responses_management.entity.Task;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.EmptyServerResponseException;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.ErrorResponseException;
@@ -26,6 +27,7 @@ public class TaskController
 {
     private final TaskService taskService;
     private final UserInfoUtil userInfo = new UserInfoUtil();
+    private final MyEmailSender emailSender = new MyEmailSender();
 
     @PostMapping("/addTask")
     public ResponseEntity<?> addNewTask(@RequestHeader("Authorization") String authHeader, TaskRequest task)
@@ -61,7 +63,8 @@ public class TaskController
     public List<TaskResponse> getAllActualTasks()
             throws EmptyServerResponseException,
             ErrorResponseException,
-            IOException, ForbiddenActionException {
+            IOException, ForbiddenActionException
+    {
         List<TaskResponse> tasksRes = taskService.tasksToTasksResponses(taskService.getAllActualTasks());
         return tasksRes;
     }
@@ -131,6 +134,9 @@ public class TaskController
         if(!userInfo.isUserAdmin(author))
             throw new ForbiddenActionException();
         taskService.blockTask(taskId);
+        Task task = taskService.getTaskById(taskId);
+        String email = userInfo.getUserEmail(task.getCustomerId());
+        emailSender.sendMessageAboutBlockTask(email);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 

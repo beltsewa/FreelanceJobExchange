@@ -14,25 +14,45 @@ import java.util.UUID;
 
 public class UserInfoUtil
 {
-//    public UUID getUserId(String authentificationToken) throws EmptyServerResponseException, ErrorResponseException, IOException {
-//        UUID resId = null;
-//        URL url = new URL("http://localhost:8080/users/getMyId");
-//        String result = doRequest(url, authentificationToken);
-//        resId = UUID.fromString(result.toString().replace("\"", ""));
-//        if (resId == null)
-//            throw new EmptyServerResponseException();
-//        return resId;
-//    }
 
-    public User getMyProfileInfo(String authentificationToken) throws EmptyServerResponseException, ErrorResponseException, IOException, ForbiddenActionException {
+    public User getMyProfileInfo(String authentificationToken)
+            throws EmptyServerResponseException,
+            ErrorResponseException,
+            IOException,
+            ForbiddenActionException
+    {
         ObjectMapper objectMapper = new ObjectMapper();
-        URL url = new URL("http://localhost:8080/users/getMyProfileInfo");
+        URL url = new URL("http://localhost:8080/users/getMyProfileInfoIfConfirmed");
         String result = doRequest(url, authentificationToken);
         //String res = result.replace("\"", "");
         if (result == "" || result == null)
             throw new EmptyServerResponseException();
         User user = objectMapper.readValue(result, User.class);
         return user;
+    }
+
+    public String getUserLogin(UUID id)
+            throws EmptyServerResponseException,
+            ErrorResponseException,
+            IOException, ForbiddenActionException {
+        URL url = new URL("http://localhost:8080/users/getLoginById?id="+id);
+        String result = doRequest(url, null);
+        String res = result.replace("\"", "");
+        if (res == "" || res == null)
+            throw new EmptyServerResponseException();
+        return res;
+    }
+
+    public String getUserEmail(UUID id)
+            throws EmptyServerResponseException,
+            ErrorResponseException,
+            IOException, ForbiddenActionException {
+        URL url = new URL("http://localhost:8080/users/getUserEmailById?id="+id);
+        String result = doRequest(url, null);
+        String res = result.replace("\"", "");
+        if (res == "" || res == null)
+            throw new EmptyServerResponseException();
+        return res;
     }
 
     private final String ROLE_CUSTOMER = "CUSTOMER";
@@ -53,23 +73,10 @@ public class UserInfoUtil
         return false;
     }
 
-    public Boolean isUserAdmin(User user)
-    {
-        if(user.getRole().equals(ROLE_ADMIN))
+    public Boolean isUserAdmin(User user) {
+        if (user.getRole().equals(ROLE_ADMIN))
             return true;
         return false;
-    }
-
-    public String getUserLogin(UUID id)
-            throws EmptyServerResponseException,
-            ErrorResponseException,
-            IOException, ForbiddenActionException {
-        URL url = new URL("http://localhost:8080/users/getLoginById?id="+id);
-        String result = doRequest(url, null);
-        String res = result.replace("\"", "");
-        if (res == "" || res == null)
-            throw new EmptyServerResponseException();
-        return res;
     }
 
     private String doRequest(URL url, String authentificationToken)
@@ -101,25 +108,26 @@ public class UserInfoUtil
         }
         if(statusCode == 403)
         {
-            reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
-            String line;
-            while ((line = reader.readLine()) != null)
-            {
-                response.append(line);
-            }
-            reader.close();
+//            reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
+//            String line;
+//            while ((line = reader.readLine()) != null)
+//            {
+//                response.append(line);
+//            }
+//            reader.close();
+//            connection.disconnect();
             throw new ForbiddenActionException(response.toString());
         }
         else
         {
-            reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
-            String line;
-            while ((line = reader.readLine()) != null)
-            {
-                response.append(line);
-            }
-            reader.close();
-            connection.disconnect();
+//            reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
+//            String line;
+//            while ((line = reader.readLine()) != null)
+//            {
+//                response.append(line);
+//            }
+//            reader.close();
+//            connection.disconnect();
             throw new ErrorResponseException(response.toString());
         }
     }

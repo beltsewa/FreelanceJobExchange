@@ -8,7 +8,7 @@
         <version>4.0.3</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.freelanceJobExchange.usersManagement</groupId>
+    <groupId>com.freelancejobexchange.usersmanagement</groupId>
     <artifactId>users_management</artifactId>
     <version>0.0.1</version>
     <name>UsersManagement</name>
@@ -103,10 +103,49 @@
             <version>2.6.0</version>
         </dependency>
 
-    </dependencies>
+        <dependency>
+            <groupId>local-email</groupId>
+            <artifactId>email-sender</artifactId>
+            <version>1</version>
+        </dependency>
 
+    </dependencies>
+    <repositories>
+        <repository>
+            <id>localrep</id>
+            <name>local repository</name>
+            <url>file:${project.basedir}/lib</url>
+        </repository>
+    </repositories>
     <build>
+<!--        <resources>-->
+<!--            <resource>-->
+<!--                <filtering>false</filtering>-->
+<!--                <directory>${basedir}/src/main/resources</directory>-->
+<!--                <includes>-->
+<!--                    <include>resources</include>-->
+<!--                </includes>-->
+<!--            </resource>-->
+<!--        </resources>-->
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>
+                                ${project.build.directory}/lib
+                            </outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
@@ -114,9 +153,10 @@
                     <configuration>
                         <archive>
                             <manifest>
-                                <mainClass>
-                                    com.freelancejobexchange.usersmanagement.users_management.UsersManagementApplication
-                                </mainClass>
+                                <mainClass>com.freelancejobexchange.usersmanagement.users_management.UsersManagementApplication</mainClass>
+                                <packageName>com.freelancejobexchange.usersmanagement.users_management</packageName>
+                                <addClasspath>true</addClasspath>
+                                <classpathPrefix>lib/</classpathPrefix>
                             </manifest>
                         </archive>
                     </configuration>
@@ -125,7 +165,10 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-
+                    <includes>
+                        <include>src/main/java/**/*.java</include>
+                        <include>src/main/gen-java/**/*.java</include>
+                    </includes>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
