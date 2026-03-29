@@ -6,6 +6,7 @@ import com.freelancejobexchange.usersmanagement.users_management.MyEmailSender;
 import com.freelancejobexchange.usersmanagement.users_management.exceptions.*;
 import com.freelancejobexchange.usersmanagement.users_management.entity.User;
 import com.freelancejobexchange.usersmanagement.users_management.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -32,6 +33,7 @@ public class UserController
     }
 
     //************************************* ИЗМЕНЕНИЕ ИНФОРМАЦИИ В ПРОФИЛЕ ПОЛЬЗОВАТЕЛЯ *************************************//
+    @Operation(summary = "Изменение логина", description = "Тело запроса - логин. Требуется авторизация")
     @PutMapping("/editUserLogin")
     public ResponseEntity<?> editUserLogin(@RequestBody String newLogin, Authentication authentication)
             throws UserNotFoundException
@@ -47,6 +49,7 @@ public class UserController
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @Operation(summary = "Изменение почты", description = "Тело запроса - почта. Требуется авторизация. При изменении почты слетает подтвеждённость аккаунта и его снова нужно подтверждать")
     @PutMapping("/editUserEmail")
     public ResponseEntity<?> editUserEmail(@RequestBody String newEmail, Authentication authentication)
             throws UserNotFoundException
@@ -56,11 +59,13 @@ public class UserController
         if (us == null)
             throw new UserNotFoundException();
         us.setEmail(newEmail);
+        us.setIsConfirmed(false);
         userService.saveUser(us);
         logger.info("User " + login + " has been edit email to " + newEmail);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @Operation(summary = "Изменение пароля", description = "Тело запроса - пароль. Требуется авторизация")
     @PutMapping("/editUserPassword")
     public ResponseEntity<?> editUserPassword(@RequestBody String newPassword, Authentication authentication)
             throws UserNotFoundException
@@ -75,6 +80,7 @@ public class UserController
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @Operation(summary = "Изменение описания профиля", description = "Тело запроса - описание профиля. Требуется авторизация")
     @PutMapping("/editUserProfileDescription")
     public ResponseEntity<?> editUserProfileDescription(@RequestBody String description, Authentication authentication)
             throws UserNotFoundException
@@ -91,6 +97,7 @@ public class UserController
 
     //************************************* ПОЛУЧЕНИЕ ИНФОРМАЦИИ О ПОЛЬЗОВАТЕЛЕ(-ЯХ) *************************************//
 
+    @Operation(summary = "Поулчение информации о пользователе без деталей если его аккаунт подтверждён", description = "Требуется атворизация. Используется для связи сервисов")
     @GetMapping("/getMyProfileInfoIfConfirmed")
     public ResponseEntity<?> getMyId(Authentication authentication)
             throws UserNotFoundException
@@ -104,6 +111,7 @@ public class UserController
         return new ResponseEntity<>(new UserDTOResponse(us.getId(), us.getLogin(), us.getRole().getRole(), us.getEmail()), HttpStatus.OK);
     }
 
+    @Operation(summary = "Поулчение логина пользователя по его id", description = "Параметр - id. Используется для связи сервисов")
     @GetMapping("/getLoginById")
     public ResponseEntity<?> getLoginById(@RequestParam UUID id)
             throws UserNotFoundException
@@ -114,6 +122,7 @@ public class UserController
         return new ResponseEntity<>(us.getLogin(), HttpStatus.OK);
     }
 
+    @Operation(summary = "Поулчение почты пользователя по его id", description = "Параметр - id. Используется для связи сервисов")
     @GetMapping("/getUserEmailById")
     public ResponseEntity<?> getUserEmailById(Authentication authentication, @RequestParam UUID id)
             throws UserNotFoundException
@@ -124,6 +133,7 @@ public class UserController
         return new ResponseEntity<>(us.getEmail(), HttpStatus.OK);
     }
 
+    @Operation(summary = "Полулчение пользователя без деталей по логину", description = "Параметр - логин")
     @GetMapping("/getUserByLogin")
     public UserResponse getUserWithoutDetails(@RequestParam String login)
             throws UserNotFoundException
@@ -135,6 +145,7 @@ public class UserController
         return new UserResponse(us);
     }
 
+    @Operation(summary = "Получение деталей профиля текущего пользоватлея", description = "Требуется авторизация аккаунтом")
     @GetMapping("/getMyProfileDetails")
     public User getUserWithDetails(Authentication authentication)
             throws UserNotFoundException
@@ -147,6 +158,7 @@ public class UserController
         return us;
     }
 
+    @Operation(summary = "Блокировка пользователя", description = "Требуется аккаунт с ролью ADMIN")
     @PutMapping("/blockUser")
     public ResponseEntity<?> blockUser(Authentication authentication, @RequestBody String comment, @RequestParam String login) throws UserNotFoundException {
         String authorLogin = userService.getCurrentUserLogin(authentication);
@@ -165,6 +177,7 @@ public class UserController
     private static final String ROLE_CUSTOMER = "CUSTOMER";
     private static final String ROLE_CONTRACTOR = "CONTRACTOR";
 
+    @Operation(summary = "Получение всех заказчиков", description = "Доступно для всех пользователей")
     @GetMapping("/getAllCustomers")
     public ResponseEntity<?> getAllCustomers()
     {
@@ -183,6 +196,7 @@ public class UserController
         return new ResponseEntity(resCustomers, HttpStatus.OK);
     }
 
+    @Operation(summary = "Получение всех исполнителей", description = "Доступно для всех пользователей")
     @GetMapping("/getAllContractors")
     public ResponseEntity<?> getAllContractors()
     {

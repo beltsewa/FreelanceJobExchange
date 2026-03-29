@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.EmptyServerResponseException;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.ErrorResponseException;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.ForbiddenActionException;
+import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -14,6 +15,27 @@ import java.util.UUID;
 
 public class UserInfoUtil
 {
+    public User authentificateUser(String authHeader) throws ForbiddenActionException, EmptyServerResponseException, ErrorResponseException, IOException {
+        if (authHeader == null)
+            throw new ForbiddenActionException();
+        User author = getMyProfileInfo(authHeader);
+        return author;
+    }
+
+    public void ifNotCustomerForbiddenException(User author) throws ForbiddenActionException {
+        if(!isUserCustomer(author))
+            throw new ForbiddenActionException();
+    }
+
+    public void ifNotContractorForbiddenException(User author) throws ForbiddenActionException {
+        if(!isUserContractor(author))
+            throw new ForbiddenActionException();
+    }
+
+    public void ifNotAdminForbiddenException(User author) throws ForbiddenActionException {
+        if(!isUserAdmin(author))
+            throw new ForbiddenActionException();
+    }
 
     public User getMyProfileInfo(String authentificationToken)
             throws EmptyServerResponseException,
@@ -59,21 +81,21 @@ public class UserInfoUtil
     private final String ROLE_CONTRACTOR = "CONTRACTOR";
     private final String ROLE_ADMIN = "ADMIN";
 
-    public Boolean isUserContractor(User user)
+    private Boolean isUserContractor(User user)
     {
         if(user.getRole().equals(ROLE_CONTRACTOR))
             return true;
         return false;
     }
 
-    public Boolean isUserCustomer(User user)
+    private Boolean isUserCustomer(User user)
     {
         if(user.getRole().equals(ROLE_CUSTOMER))
             return true;
         return false;
     }
 
-    public Boolean isUserAdmin(User user) {
+    private Boolean isUserAdmin(User user) {
         if (user.getRole().equals(ROLE_ADMIN))
             return true;
         return false;

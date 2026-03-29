@@ -11,6 +11,7 @@ import com.freelancejobexchange.usersmanagement.users_management.entity.User;
 import com.freelancejobexchange.usersmanagement.users_management.service.ConfirmationCodeService;
 import com.freelancejobexchange.usersmanagement.users_management.service.UserService;
 import com.freelancejobexchange.usersmanagement.users_management.utils.FormatUtil;
+import io.swagger.v3.oas.annotations.Operation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -42,6 +43,7 @@ public class AuthController
     }
 
     //************************************* ПОДТВЕРЖДЕНИЕ ПОЧТЫ *************************************//
+    @Operation(summary = "Подтвердить адрес электронной почты", description = "Тело запроса - код из письма. Требуется авторизация")
     @PutMapping("/confirmUserEmail")
     public ResponseEntity<?> confirmUserEmail(Authentication authentication, @RequestBody String code)
             throws UserNotFoundException
@@ -64,6 +66,7 @@ public class AuthController
 
     }
 
+    @Operation(summary = "Отправить письмо с кодом подтверждения", description = "Требуется авторизация")
     @PostMapping("/sendConfirmEmail")
     public ResponseEntity<?> sendConfirmEmail(Authentication authentication)
             throws UserNotFoundException
@@ -79,6 +82,7 @@ public class AuthController
 
     //************************************* РЕГИСТРАЦИЯ И АВТОРИЗАЦИЯ *************************************//
 
+    @Operation(summary = "Авторизация", description = "Доступно для всех пользователей")
     @PostMapping("/login")
     public ResponseEntity<?> createAuthToken(@RequestBody JwtRequestLogIn authRequest)
             throws Exception
@@ -93,6 +97,7 @@ public class AuthController
         return ResponseEntity.ok(new JwtResponse(token));
     }
 
+    @Operation(summary = "Регситрация", description = "Доступна для всех пользователей")
     @PostMapping("/register")
     private ResponseEntity<?> register(@RequestBody UserDTO userDTO)
             throws ExistsUserException,

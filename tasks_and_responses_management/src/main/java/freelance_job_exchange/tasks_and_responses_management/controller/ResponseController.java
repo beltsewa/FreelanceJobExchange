@@ -11,6 +11,7 @@ import freelance_job_exchange.tasks_and_responses_management.service.ResponseSer
 import freelance_job_exchange.tasks_and_responses_management.service.TaskService;
 import freelance_job_exchange.tasks_and_responses_management.userManagement.User;
 import freelance_job_exchange.tasks_and_responses_management.userManagement.UserInfoUtil;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,8 +32,9 @@ public class ResponseController
     private final UserInfoUtil userInfo = new UserInfoUtil();
     private final MyEmailSender emailSender = new MyEmailSender();
 
+    @Operation(summary = "Создание отклика на задачу", description = "Требуется авторизация подтверждённым аккаунтом с ролью CONTRACTOR. В теле запроса автора не указывать")
     @PostMapping("/addResponseToTask")
-    public ResponseEntity<?> addResponseToTask(@RequestHeader("Authorization") String authHeader, ResponseDTO responseDTO)
+    public ResponseEntity<?> addResponseToTask(@RequestHeader("Authorization") String authHeader, @RequestBody ResponseDTO responseDTO)
             throws NotFoundTaskException,
             NotFoundAppealException,
             InvalidResponseException,
@@ -42,11 +44,9 @@ public class ResponseController
             ErrorResponseException,
             IOException
     {
-        User author = userInfo.getMyProfileInfo(authHeader);
-        if(!userInfo.isUserContractor(author))
-            throw new ForbiddenActionException();
+        User author = userInfo.authentificateUser(authHeader);
+        userInfo.ifNotContractorForbiddenException(author);
         Response response = responseService.responseDTOToResponseWhenPublishing(responseDTO);
-
         response.setAuthorId(author.getId());
         responseService.addResponseToTask(response);
         String email = userInfo.getUserEmail(response.getTask().getCustomerId());
@@ -56,8 +56,9 @@ public class ResponseController
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @Operation(summary = "Создание ответа на обращение", description = "Требуется авторизация аккаунтом с ролью ADMIN. В теле запроса автора не указывать")
     @PostMapping("/addResponseToAppeal")
-    public ResponseEntity<?> addResponseToAppeal(@RequestHeader("Authorization") String authHeader, ResponseDTO responseDTO)
+    public ResponseEntity<?> addResponseToAppeal(@RequestHeader("Authorization") String authHeader, @RequestBody ResponseDTO responseDTO)
             throws NotFoundTaskException,
             NotFoundAppealException,
             InvalidResponseException,
@@ -67,9 +68,8 @@ public class ResponseController
             ForbiddenActionException,
             CanNotCreateAppealResponseException
     {
-        User author = userInfo.getMyProfileInfo(authHeader);
-        if(!userInfo.isUserAdmin(author))
-            throw new ForbiddenActionException();
+        User author = userInfo.authentificateUser(authHeader);
+        userInfo.ifNotAdminForbiddenException(author);
         Response response = responseService.responseDTOToResponseWhenPublishing(responseDTO);
 
         response.setAuthorId(author.getId());
@@ -80,6 +80,7 @@ public class ResponseController
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @Operation(summary = "Получение всех откликов на задачи, сделанных исполнителем", description = "Требуется авторизация подтверждённым аккаунтом с ролью CONTRACTOR")
     @GetMapping("/getAllContractorsTasksResponses")
     public ResponseEntity<?> getAllContractorsTasksResponses(@RequestHeader("Authorization") String authHeader)
             throws EmptyServerResponseException,
@@ -87,9 +88,8 @@ public class ResponseController
             IOException,
             ForbiddenActionException
     {
-        User author = userInfo.getMyProfileInfo(authHeader);
-        if(!userInfo.isUserContractor(author))
-            throw new ForbiddenActionException();
+        User author = userInfo.authentificateUser(authHeader);
+        userInfo.ifNotContractorForbiddenException(author);
         List<ResponseTaskDTO> res = new ArrayList<>();
         for(Response response : responseService.getAllContractorsTasksResponses(author.getId()))
         {
@@ -98,6 +98,7 @@ public class ResponseController
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
+    @Operation(summary = "Получение всех обращений, сделанных пользователем", description = "Требуется авторизация подтверждённым аккаунтом с ролью CONTRACTOR")
     @GetMapping("/getAllUsersAppealsResponses")
     public ResponseEntity<?> getAllUsersAppealsResponses(@RequestHeader("Authorization") String authHeader)
             throws EmptyServerResponseException,
@@ -105,9 +106,9 @@ public class ResponseController
             IOException,
             ForbiddenActionException
     {
-        User author = userInfo.getMyProfileInfo(authHeader);
-        if(!userInfo.isUserCustomer(author) && !userInfo.isUserContractor(author))
-            throw new ForbiddenActionException();
+        User author = userInfo.authentificateUser(authHeader);
+        userInfo.ifNotCustomerForbiddenException(author);
+        userInfo.ifNotContractorForbiddenException(author);
         List<ResponseTaskDTO> res = new ArrayList<>();
         for(Response response : responseService.getAllUsersAppealsResponses(author.getId()))
         {
@@ -116,6 +117,7 @@ public class ResponseController
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
+    @Operation(summary = "Получение всех откликов на все задачи, размещённые заказчиком", description = "Требуется авторизация подтверждённым аккаунтом с ролью CUSTOMER")
     @GetMapping("/getAllResponsesToAllCustomersTasks")
     public ResponseEntity<?> getAllResponsesToAllCustomersTasks(@RequestHeader("Authorization") String authHeader)
             throws EmptyServerResponseException,
@@ -123,9 +125,8 @@ public class ResponseController
             IOException,
             ForbiddenActionException
     {
-        User author = userInfo.getMyProfileInfo(authHeader);
-        if(!userInfo.isUserCustomer(author))
-            throw new ForbiddenActionException();
+        User author = userInfo.authentificateUser(authHeader);
+        userInfo.ifNotCustomerForbiddenException(author);
         List<ResponseTaskDTO> res = new ArrayList<>();
         for(Response response : responseService.getAllResponsesToAllCustomersTasks(author.getId()))
         {
@@ -134,17 +135,17 @@ public class ResponseController
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
+    @Operation(summary = "Получение всех откликов на задачу, размещённую заказчиком", description = "Требуется авторизация подтверждённым аккаунтом с ролью CUSTOMER. Параметр - id задачи")
     @GetMapping("/getAllResponsesToTask")
-    public ResponseEntity<?> getAllResponsesToTask(@RequestHeader("Authorization") String authHeader, UUID taskId)
+    public ResponseEntity<?> getAllResponsesToTask(@RequestHeader("Authorization") String authHeader, @RequestParam UUID taskId)
             throws EmptyServerResponseException,
             ErrorResponseException,
             IOException,
             NotFoundTaskException,
             ForbiddenActionException
     {
-        User author = userInfo.getMyProfileInfo(authHeader);
-        if(!userInfo.isUserCustomer(author))
-            throw new ForbiddenActionException();
+        User author = userInfo.authentificateUser(authHeader);
+        userInfo.ifNotCustomerForbiddenException(author);
         Task task = taskService.getTaskById(taskId);
         if(task.getCustomerId().equals(author.getId()))
             throw new ForbiddenActionException();
@@ -157,8 +158,9 @@ public class ResponseController
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
-    @PutMapping("/closeTaskResponse")
-    public ResponseEntity<?> closeTaskResponse(@RequestHeader("Authorization") String authHeader, UUID responseId)
+    @Operation(summary = "Отметить отклик на задачу как выполненный", description = "Требуется авторизация подтверждённым аккаунтом с ролью CUSTOMER. Параметр - id отклика")
+    @PutMapping("/markTaskResponseAsDone")
+    public ResponseEntity<?> closeTaskResponse(@RequestHeader("Authorization") String authHeader, @RequestParam UUID responseId)
             throws EmptyServerResponseException,
             ErrorResponseException,
             IOException,
@@ -166,15 +168,15 @@ public class ResponseController
             NotFoundResponseException,
             CanNotCloseResponseException
     {
-        User author = userInfo.getMyProfileInfo(authHeader);
-        if(!userInfo.isUserCustomer(author))
-            throw new ForbiddenActionException();
+        User author = userInfo.authentificateUser(authHeader);
+        userInfo.ifNotCustomerForbiddenException(author);
         responseService.closeTaskResponse(responseId, author.getId());
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @Operation(summary = "Пометить ответ на обращение как завершённый", description = "Требуется авторизация подтверждённым аккаунтом с ролью ADMIN. Параметр - id ответа. Так же закрытым помечается обращение")
     @PutMapping("/closeAppealResponse")
-    public ResponseEntity<?> closeAppealResponse(@RequestHeader("Authorization") String authHeader, UUID responseId)
+    public ResponseEntity<?> closeAppealResponse(@RequestHeader("Authorization") String authHeader, @RequestParam UUID responseId)
             throws NotFoundResponseException,
             CanNotCloseResponseException,
             NotFoundAppealException,
@@ -183,24 +185,23 @@ public class ResponseController
             IOException,
             ForbiddenActionException
     {
-        User author = userInfo.getMyProfileInfo(authHeader);
-        if(!userInfo.isUserAdmin(author))
-            throw new ForbiddenActionException();
+        User author = userInfo.authentificateUser(authHeader);
+        userInfo.ifNotAdminForbiddenException(author);
         responseService.closeAppealResponse(responseId);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @Operation(summary = "Отмена отклика", description = "Требуется авторизация подтверждённым аккаунтом с ролью CONTRACTOR. Параметр - id отклика")
     @PutMapping("/cancelResponse")
-    public ResponseEntity<?> cancelResponse(@RequestHeader("Authorization") String authHeader, UUID responseId)
+    public ResponseEntity<?> cancelResponse(@RequestHeader("Authorization") String authHeader, @RequestParam UUID responseId)
             throws NotFoundResponseException,
             EmptyServerResponseException,
             ErrorResponseException,
             IOException,
             ForbiddenActionException
     {
-        User author = userInfo.getMyProfileInfo(authHeader);
-        if(!userInfo.isUserContractor(author))
-            throw new ForbiddenActionException();
+        User author = userInfo.authentificateUser(authHeader);
+        userInfo.ifNotContractorForbiddenException(author);
         responseService.cancelResponse(responseId, author.getId());
         return new ResponseEntity<>(HttpStatus.OK);
     }
