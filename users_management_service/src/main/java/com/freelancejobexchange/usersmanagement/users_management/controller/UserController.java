@@ -155,6 +155,21 @@ public class UserController
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @Operation(summary = "Разблокировка пользователя", description = "Требуется аккаунт с ролью ADMIN")
+    @PutMapping("/unblockUser")
+    public ResponseEntity<?> unblockUser(Authentication authentication, @RequestBody String comment, @RequestParam String login) throws UserNotFoundException {
+        User author = userService.getCurrentUser(authentication);
+        if(!author.getRole().getRole().equals("ADMIN"))
+            return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+        User us = userService.getUserByLogin(login);
+        if (us == null)
+            throw new UserNotFoundException();
+        emailSender.sendNotificationAboutUnblockToUser(us.getEmail(), comment);
+        us.setIsBlocked(false);
+        userService.saveUser(us);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
     private static final String ROLE_CUSTOMER = "CUSTOMER";
     private static final String ROLE_CONTRACTOR = "CONTRACTOR";
 

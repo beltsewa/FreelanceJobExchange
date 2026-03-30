@@ -13,4 +13,9 @@ public class MyEmailSender {
     {
         sendNotification(email, "Вы были заблокированы на площадке ProQuik", "Вы были заблокированы администратором площадки. Комментарий администратора: \"" + comment + "\"");
     }
+
+    public void sendNotificationAboutUnblockToUser(String email, String comment)
+    {
+        sendNotification(email, "Вы были разблокированы на площадке ProQuik", "");
+    }
 }
