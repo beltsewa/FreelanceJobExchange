@@ -206,7 +206,7 @@ public class UserService implements UserDetailsService
     public UserDetails loadUserByUsername(String s)
             throws UsernameNotFoundException
     {
-        User user = getUserByLogin(s);
+        User user = getUserById(UUID.fromString(s));
         if (user == null) {
             logger.error("User not found");
             throw new UsernameNotFoundException("Пользователь не найден");
