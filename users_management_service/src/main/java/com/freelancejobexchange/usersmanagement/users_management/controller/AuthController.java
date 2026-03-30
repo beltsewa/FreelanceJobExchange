@@ -48,17 +48,14 @@ public class AuthController
     public ResponseEntity<?> confirmUserEmail(Authentication authentication, @RequestBody String code)
             throws UserNotFoundException
     {
-        String login = userService.getCurrentUserLogin(authentication);
+        User author = userService.getCurrentUser(authentication);
         code = code.replace("\n", "");
         code = code.replace("\"", "");
         code = FormatUtil.deleteAllWhitespaces(code);
-        User us = userService.getUserByLogin(login);
-        if (us == null)
-            throw new UserNotFoundException();
-        if(isConfirmationCodeRight(us, code))
+        if(isConfirmationCodeRight(author, code))
         {
-            us.setIsConfirmed(true);
-            userService.saveUser(us);
+            author.setIsConfirmed(true);
+            userService.saveUser(author);
             return new ResponseEntity<>(HttpStatus.OK);
         }
         else
@@ -71,12 +68,9 @@ public class AuthController
     public ResponseEntity<?> sendConfirmEmail(Authentication authentication)
             throws UserNotFoundException
     {
-        String login = userService.getCurrentUserLogin(authentication);
+        User author = userService.getCurrentUser(authentication);
         logger.info("Request /sendConfirmEmail");
-        User us = userService.getUserByLogin(login);
-        if (us == null)
-            throw new UserNotFoundException();
-        sendEmailMessageConfirmation(us);
+        sendEmailMessageConfirmation(author);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 

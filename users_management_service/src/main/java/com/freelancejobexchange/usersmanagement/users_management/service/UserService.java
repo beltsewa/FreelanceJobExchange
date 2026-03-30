@@ -117,11 +117,16 @@ public class UserService implements UserDetailsService
         return resUser;
     }
 
-    public static String getCurrentUserLogin(Authentication authentication)
+    public User getCurrentUser(Authentication authentication)
             throws UserNotFoundException
     {
         if (authentication != null)
-            return authentication.getName();
+        {
+            User user = getUserById(UUID.fromString(authentication.getName()));
+            if (user == null)
+                throw new UserNotFoundException();
+            return user;
+        }
         else
             throw new UserNotFoundException();
     }

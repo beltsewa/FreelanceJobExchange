@@ -38,13 +38,10 @@ public class UserController
     public ResponseEntity<?> editUserLogin(@RequestBody String newLogin, Authentication authentication)
             throws UserNotFoundException
     {
-        String login = userService.getCurrentUserLogin(authentication);
-        User us = userService.getUserByLogin(login);
-        if (us == null)
-            throw new UserNotFoundException();
-        us.setLogin(newLogin);
-        userService.saveUser(us);
-        logger.info("User " + login + " has been edit login to " + us.getLogin());
+        User author = userService.getCurrentUser(authentication);
+        author.setLogin(newLogin);
+        userService.saveUser(author);
+        logger.info("User " + author.getLogin() + " has been edit login to " + newLogin);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -53,14 +50,11 @@ public class UserController
     public ResponseEntity<?> editUserEmail(@RequestBody String newEmail, Authentication authentication)
             throws UserNotFoundException
     {
-        String login = userService.getCurrentUserLogin(authentication);
-        User us = userService.getUserByLogin(login);
-        if (us == null)
-            throw new UserNotFoundException();
-        us.setEmail(newEmail);
-        us.setIsConfirmed(false);
-        userService.saveUser(us);
-        logger.info("User " + login + " has been edit email to " + newEmail);
+        User author = userService.getCurrentUser(authentication);
+        author.setEmail(newEmail);
+        author.setIsConfirmed(false);
+        userService.saveUser(author);
+        logger.info("User " + author.getLogin() + " has been edit email to " + newEmail);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -69,13 +63,10 @@ public class UserController
     public ResponseEntity<?> editUserPassword(@RequestBody String newPassword, Authentication authentication)
             throws UserNotFoundException
     {
-        String login = userService.getCurrentUserLogin(authentication);
-        User us = userService.getUserByLogin(login);
-        if (us == null)
-            throw new UserNotFoundException();
-        us.setPassword(newPassword);
-        userService.saveUserWithNewPassword(us);
-        logger.info("User " + login + " has been edit password");
+        User author = userService.getCurrentUser(authentication);
+        author.setPassword(newPassword);
+        userService.saveUserWithNewPassword(author);
+        logger.info("User " + author.getLogin() + " has been edit password");
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -84,13 +75,10 @@ public class UserController
     public ResponseEntity<?> editUserProfileDescription(@RequestBody String description, Authentication authentication)
             throws UserNotFoundException
     {
-        String login = userService.getCurrentUserLogin(authentication);
-        User us = userService.getUserByLogin(login);
-        if (us == null)
-            throw new UserNotFoundException();
-        us.setProfileDescription(description);
-        userService.saveUser(us);
-        logger.info("User " + login + " has been edit description to " + us.getProfileDescription());
+        User author = userService.getCurrentUser(authentication);
+        author.setProfileDescription(description);
+        userService.saveUser(author);
+        logger.info("User " + author.getLogin() + " has been edit description to " + author.getProfileDescription());
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -101,13 +89,10 @@ public class UserController
     public ResponseEntity<?> getMyId(Authentication authentication)
             throws UserNotFoundException
     {
-        String login = userService.getCurrentUserLogin(authentication);
-        User us = userService.getUserByLogin(login);
-        if (us == null)
-            throw new UserNotFoundException();
-        if(us.getIsConfirmed() == false)
+        User author = userService.getCurrentUser(authentication);
+        if(author.getIsConfirmed() == false)
             return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-        return new ResponseEntity<>(new UserDTOResponse(us.getId(), us.getLogin(), us.getRole().getRole(), us.getEmail()), HttpStatus.OK);
+        return new ResponseEntity<>(new UserDTOResponse(author.getId(), author.getLogin(), author.getRole().getRole(), author.getEmail()), HttpStatus.OK);
     }
 
     @Operation(summary = "Поулчение логина пользователя по его id", description = "Параметр - id. Используется для связи сервисов")
@@ -126,6 +111,7 @@ public class UserController
     public ResponseEntity<?> getUserEmailById(Authentication authentication, @RequestParam UUID id)
             throws UserNotFoundException
     {
+        User author = userService.getCurrentUser(authentication);
         User us = userService.getUserById(id);
         if (us == null)
             throw new UserNotFoundException();
@@ -149,21 +135,17 @@ public class UserController
     public User getUserWithDetails(Authentication authentication)
             throws UserNotFoundException
     {
-        String login = userService.getCurrentUserLogin(authentication);
-        User us = userService.getUserByLogin(login);
-        if (us == null)
-            throw new UserNotFoundException();
-        logger.info("Request /getMyProfileDetails " + login + " successfully completed");
-        return us;
+        User author = userService.getCurrentUser(authentication);
+        logger.info("Request /getMyProfileDetails " + author.getLogin() + " successfully completed");
+        return author;
     }
 
     @Operation(summary = "Блокировка пользователя", description = "Требуется аккаунт с ролью ADMIN")
     @PutMapping("/blockUser")
     public ResponseEntity<?> blockUser(Authentication authentication, @RequestBody String comment, @RequestParam String login) throws UserNotFoundException {
-        String authorLogin = userService.getCurrentUserLogin(authentication);
-        User authorUser = userService.getUserByLogin(authorLogin);
-        if (authorUser == null)
-            throw new UserNotFoundException();
+        User author = userService.getCurrentUser(authentication);
+        if(!author.getRole().getRole().equals("ADMIN"))
+            return new ResponseEntity<>(HttpStatus.FORBIDDEN);
         User us = userService.getUserByLogin(login);
         if (us == null)
             throw new UserNotFoundException();
