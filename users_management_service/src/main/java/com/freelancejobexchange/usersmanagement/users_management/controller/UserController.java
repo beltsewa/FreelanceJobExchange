@@ -38,7 +38,6 @@ public class UserController
     public ResponseEntity<?> editUserLogin(@RequestBody String newLogin, Authentication authentication)
             throws UserNotFoundException
     {
-
         String login = userService.getCurrentUserLogin(authentication);
         User us = userService.getUserByLogin(login);
         if (us == null)
