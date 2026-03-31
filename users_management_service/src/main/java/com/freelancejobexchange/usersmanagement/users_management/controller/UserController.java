@@ -83,7 +83,6 @@ public class UserController
     }
 
     //************************************* ПОЛУЧЕНИЕ ИНФОРМАЦИИ О ПОЛЬЗОВАТЕЛЕ(-ЯХ) *************************************//
-
     @Operation(summary = "Поулчение информации о пользователе без деталей если его аккаунт подтверждён", description = "Требуется атворизация. Используется для связи сервисов")
     @GetMapping("/getMyProfileInfoIfConfirmed")
     public ResponseEntity<?> getMyId(Authentication authentication)

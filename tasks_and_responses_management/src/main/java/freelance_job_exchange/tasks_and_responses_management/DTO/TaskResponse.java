@@ -22,6 +22,7 @@ import java.util.UUID;
 @Setter
 public class TaskResponse
 {
+    private UUID id;
     private String name;
     private String author;
     private String description;

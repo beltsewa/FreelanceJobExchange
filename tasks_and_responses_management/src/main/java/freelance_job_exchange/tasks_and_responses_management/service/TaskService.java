@@ -128,6 +128,7 @@ public class TaskService
         taskResponse.setCost(t.getCost());
         taskResponse.setPublicationDate(t.getPublicationDate());
         String userLogin = new UserInfoUtil().getUserLogin(t.getCustomerId());
+        taskResponse.setId(t.getId());
         taskResponse.setAuthor(userLogin);
         return taskResponse;
     }
