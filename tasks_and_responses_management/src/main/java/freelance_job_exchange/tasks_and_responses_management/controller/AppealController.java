@@ -39,8 +39,7 @@ public class AppealController
             ForbiddenActionException
     {
         User author = userInfo.authentificateUser(authHeader);
-        userInfo.ifNotContractorForbiddenException(author);
-        userInfo.ifNotCustomerForbiddenException(author);
+        userInfo.ifNotCustomerOrContractorForbiddenException(author);
         appealRequest.setAuthor(author.getId());
         Appeal appealToSave = appealService.appealRequestToAppeal(appealRequest);
         appealService.saveAppeal(appealToSave);
@@ -85,8 +84,7 @@ public class AppealController
             ForbiddenActionException
     {
         User author = userInfo.authentificateUser(authHeader);
-        userInfo.ifNotContractorForbiddenException(author);
-        userInfo.ifNotCustomerForbiddenException(author);
+        userInfo.ifNotCustomerOrContractorForbiddenException(author);
         List<Appeal> appeals = appealService.getAllActualAppealsByUser(author.getId());
         List<AppealResponse> responses = appealService.appealsToAppealsResponses(appeals);
         return responses;

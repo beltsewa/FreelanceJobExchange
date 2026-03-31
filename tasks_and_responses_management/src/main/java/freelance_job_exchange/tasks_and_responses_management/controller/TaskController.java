@@ -142,8 +142,8 @@ public class TaskController
     {
         User author = userInfo.authentificateUser(authHeader);
         userInfo.ifNotAdminForbiddenException(author);
-        taskService.blockTask(taskId);
         Task task = taskService.getTaskById(taskId);
+        taskService.blockTask(taskId);
         String email = userInfo.getUserEmail(task.getCustomerId());
         emailSender.sendMessageAboutBlockTask(email);
         return new ResponseEntity<>(HttpStatus.OK);
