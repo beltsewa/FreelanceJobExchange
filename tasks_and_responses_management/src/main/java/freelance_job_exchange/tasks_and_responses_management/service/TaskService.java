@@ -45,7 +45,7 @@ public class TaskService
 
         for(Task task : getAllTasks())
         {
-            if(!task.getIsBlocked() && task.getStatus().equals(TaskStatus.SEARCHING_CONTRACTORS))
+            if(task.getIsBlocked() == false && task.getStatus().equals(TaskStatus.SEARCHING_CONTRACTORS))
                 actualTasks.add(task);
         }
         return actualTasks;

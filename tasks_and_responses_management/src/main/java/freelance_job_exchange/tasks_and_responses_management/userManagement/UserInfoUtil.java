@@ -45,6 +45,10 @@ public class UserInfoUtil
             throw new ForbiddenActionException();
     }
 
+    private final String USER_SERVICE_HOST_DOCKER = "http://172.17.0.1:8080";
+    private final String USER_SERVICE_HOST_LOCAL = USER_SERVICE_HOST_DOCKER;
+//    private final String USER_SERVICE_HOST_LOCAL = "http://localhost:8080";
+
     public User getMyProfileInfo(String authentificationToken)
             throws EmptyServerResponseException,
             ErrorResponseException,
@@ -52,7 +56,7 @@ public class UserInfoUtil
             ForbiddenActionException
     {
         ObjectMapper objectMapper = new ObjectMapper();
-        URL url = new URL("http://172.17.0.1:8080/users/getMyProfileInfoIfConfirmed");
+        URL url = new URL(USER_SERVICE_HOST_LOCAL+"/users/getMyProfileInfoIfConfirmed");
         String result = doRequest(url, authentificationToken);
         //String res = result.replace("\"", "");
         if (result == "" || result == null)
@@ -65,7 +69,7 @@ public class UserInfoUtil
             throws EmptyServerResponseException,
             ErrorResponseException,
             IOException, ForbiddenActionException {
-        URL url = new URL("http://172.17.0.1:8080/users/getLoginById?id="+id);
+        URL url = new URL(USER_SERVICE_HOST_LOCAL+"/users/getLoginById?id="+id);
         String result = doRequest(url, null);
         String res = result.replace("\"", "");
         if (res == "" || res == null)
@@ -73,12 +77,12 @@ public class UserInfoUtil
         return res;
     }
 
-    public String getUserEmail(UUID id)
+    public String getUserEmail(UUID id, String auth)
             throws EmptyServerResponseException,
             ErrorResponseException,
             IOException, ForbiddenActionException {
-        URL url = new URL("http://172.17.0.1:8080/users/getUserEmailById?id="+id);
-        String result = doRequest(url, null);
+        URL url = new URL(USER_SERVICE_HOST_LOCAL+"/users/getUserEmailById?id="+id);
+        String result = doRequest(url, auth);
         String res = result.replace("\"", "");
         if (res == "" || res == null)
             throw new EmptyServerResponseException();

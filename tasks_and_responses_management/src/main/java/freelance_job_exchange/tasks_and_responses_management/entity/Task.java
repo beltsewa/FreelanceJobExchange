@@ -38,7 +38,7 @@ public class Task implements Serializable
     @Column(name = "status")
     private TaskStatus status;
 
-    @Column(name = "i_blocked")
+    @Column(name = "is_blocked")
     private Boolean isBlocked;
 
     @Column(name = "cost")

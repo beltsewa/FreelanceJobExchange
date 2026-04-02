@@ -1,8 +1,6 @@
 package freelance_job_exchange.tasks_and_responses_management.controller;
 
-import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseAppealDTO;
-import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseDTO;
-import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseTaskDTO;
+import freelance_job_exchange.tasks_and_responses_management.DTO.*;
 import freelance_job_exchange.tasks_and_responses_management.MyEmailSender;
 import freelance_job_exchange.tasks_and_responses_management.entity.Response;
 import freelance_job_exchange.tasks_and_responses_management.entity.Task;
@@ -32,9 +30,9 @@ public class ResponseController
     private final UserInfoUtil userInfo = new UserInfoUtil();
     private final MyEmailSender emailSender = new MyEmailSender();
 
-    @Operation(summary = "Создание отклика на задачу", description = "Требуется авторизация подтверждённым аккаунтом с ролью CONTRACTOR. В теле запроса автора не указывать")
+    @Operation(summary = "Создание отклика на задачу", description = "Требуется авторизация подтверждённым аккаунтом с ролью CONTRACTOR")
     @PostMapping("/addResponseToTask")
-    public ResponseEntity<?> addResponseToTask(@RequestHeader("Authorization") String authHeader, @RequestBody ResponseDTO responseDTO)
+    public ResponseEntity<?> addResponseToTask(@RequestHeader("Authorization") String authHeader, @RequestBody TaskResponseRequest taskResponseRequest)
             throws NotFoundTaskException,
             NotFoundAppealException,
             InvalidResponseException,
@@ -46,19 +44,19 @@ public class ResponseController
     {
         User author = userInfo.authentificateUser(authHeader);
         userInfo.ifNotContractorForbiddenException(author);
+        ResponseDTO responseDTO = new ResponseDTO(null, taskResponseRequest.getTaskId(), author.getId(), taskResponseRequest.getComment());
         Response response = responseService.responseDTOToResponseWhenPublishing(responseDTO);
         response.setAuthorId(author.getId());
         responseService.addResponseToTask(response);
-        String email = userInfo.getUserEmail(response.getTask().getCustomerId());
+        String email = userInfo.getUserEmail(response.getTask().getCustomerId(), authHeader);
         ResponseTaskDTO responseTaskDTO = responseService.responseToResponseTaskDTO(response);
-        String loginContractor = userInfo.getUserLogin(response.getAuthorId());
-        emailSender.sendMessageAboutNewResponseToTask(email, responseTaskDTO, loginContractor);
+        emailSender.sendMessageAboutNewResponseToTask(email, responseTaskDTO, author.getLogin());
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
     @Operation(summary = "Создание ответа на обращение", description = "Требуется авторизация аккаунтом с ролью ADMIN. В теле запроса автора не указывать")
     @PostMapping("/addResponseToAppeal")
-    public ResponseEntity<?> addResponseToAppeal(@RequestHeader("Authorization") String authHeader, @RequestBody ResponseDTO responseDTO)
+    public ResponseEntity<?> addResponseToAppeal(@RequestHeader("Authorization") String authHeader, @RequestBody AppealResponseRequest appealResponseRequest)
             throws NotFoundTaskException,
             NotFoundAppealException,
             InvalidResponseException,
@@ -70,11 +68,12 @@ public class ResponseController
     {
         User author = userInfo.authentificateUser(authHeader);
         userInfo.ifNotAdminForbiddenException(author);
+        ResponseDTO responseDTO = new ResponseDTO(appealResponseRequest.getAppealId(), null, author.getId(), appealResponseRequest.getComment());
         Response response = responseService.responseDTOToResponseWhenPublishing(responseDTO);
 
         response.setAuthorId(author.getId());
         responseService.addResponseToAppeal(response);
-        String email = userInfo.getUserEmail(response.getTask().getCustomerId());
+        String email = userInfo.getUserEmail(response.getTask().getCustomerId(), authHeader);
         ResponseAppealDTO responseAppealDTO = responseService.responseToResponseAppealDTO(response);
         emailSender.sendMessageAboutNewResponseToAppeal(email, responseAppealDTO);
         return new ResponseEntity<>(HttpStatus.OK);

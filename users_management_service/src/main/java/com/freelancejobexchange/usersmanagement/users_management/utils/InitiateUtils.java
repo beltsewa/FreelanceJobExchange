@@ -24,12 +24,30 @@ public class InitiateUtils implements CommandLineRunner {
         roleService.tryToAddRole(new Role(null, "CONTRACTOR"));
 //        roleService.tryToAddRole(new Role(null, "SERVER"));
 
-        UserDTO user = new UserDTO("admin", "ADMIN", "admin@gmail.com", "123admin");
+        UserDTO user = new UserDTO("admin", "ADMIN", "admin@gmail.com", "admin123");
         if(userService.getUserByLogin(user.getLogin()) == null)
         {
             User us = userService.ToUserWhenCreating(user);
             us.setIsConfirmed(true);
             userService.addUser(us);
+
+        }
+
+        UserDTO user1 = new UserDTO("customer", "CUSTOMER", "customer@gmail.com", "customer123");
+        if(userService.getUserByLogin(user1.getLogin()) == null)
+        {
+            User us1 = userService.ToUserWhenCreating(user1);
+            us1.setIsConfirmed(true);
+            userService.addUser(us1);
+
+        }
+
+        UserDTO user2 = new UserDTO("contractor", "CONTRACTOR", "contractor@gmail.com", "contractor123");
+        if(userService.getUserByLogin(user2.getLogin()) == null)
+        {
+            User us2 = userService.ToUserWhenCreating(user2);
+            us2.setIsConfirmed(true);
+            userService.addUser(us2);
 
         }
 

@@ -5,5 +5,5 @@ public enum ResponseStatus
     PROCESS, // в процессе решения обращения
     AWAITING_PAYMENT,
     DONE, //сделано
-    CANCEL // отменено
+    CANCEL// отменено
 }

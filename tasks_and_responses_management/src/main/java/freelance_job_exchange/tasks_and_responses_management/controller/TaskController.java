@@ -69,7 +69,8 @@ public class TaskController
             IOException,
             ForbiddenActionException
     {
-        List<TaskResponse> tasksRes = taskService.tasksToTasksResponses(taskService.getAllActualTasks());
+        List<Task> tasks = taskService.getAllActualTasks();
+        List<TaskResponse> tasksRes = taskService.tasksToTasksResponses(tasks);
         if(tasksRes.size()==0)
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         return new ResponseEntity<>(tasksRes, HttpStatus.OK);
@@ -144,7 +145,7 @@ public class TaskController
         userInfo.ifNotAdminForbiddenException(author);
         Task task = taskService.getTaskById(taskId);
         taskService.blockTask(taskId);
-        String email = userInfo.getUserEmail(task.getCustomerId());
+        String email = userInfo.getUserEmail(task.getCustomerId(), authHeader);
         emailSender.sendMessageAboutBlockTask(email);
         return new ResponseEntity<>(HttpStatus.OK);
     }
