@@ -1,8 +1,6 @@
 Как развернуть docker?
 1) командная строка от имени администратора
-2) cd <директория с папками сервисов>
-3) docker rmi tasks-service
-4) docker rmi user-service
-3) docker build --tag backend-services ./users_management_service
-4) docker build --tag backend-services ./tasks_and_responses_management
-5) docker-compose up
+2) Set-ExecutionPolicy AllSigned в командной строке
+3) Set-ExecutionPolicy RemoteSigned в командной строке
+4) Открываем файл script.ps1 в корне проекта двойным кликом и меняем значение переменной localPath на путь к папке с сервисами и сохраняем
+5) Запускаем скрипт правой кнопкой мыши -> выполнить с помощью powerShell
