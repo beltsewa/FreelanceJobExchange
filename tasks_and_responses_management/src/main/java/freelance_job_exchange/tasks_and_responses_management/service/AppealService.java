@@ -86,6 +86,7 @@ public class AppealService
     public AppealResponse appealToAppealResponse(Appeal appeal) throws EmptyServerResponseException, ErrorResponseException, IOException, ForbiddenActionException
     {
         AppealResponse appealResponse = new AppealResponse();
+        appealResponse.setId(appeal.getId());
         String login = new UserInfoUtil().getUserLogin(appeal.getAuthor());
         appealResponse.setAuthor(login);
         appealResponse.setTheme(appeal.getTheme());

@@ -210,6 +210,7 @@ public class ResponseService
             ForbiddenActionException
     {
         ResponseTaskDTO responseTaskDTO = new ResponseTaskDTO();
+        responseTaskDTO.setId(response.getId());
         responseTaskDTO.setComment(response.getComment());
         responseTaskDTO.setTask(taskService.taskToTaskResponse(response.getTask()));
         responseTaskDTO.setAuthorId(response.getAuthorId());

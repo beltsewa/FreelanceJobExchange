@@ -14,6 +14,7 @@ import java.util.UUID;
 @Setter
 public class AppealResponse
 {
+    private UUID id;
     private String author;
     private String theme;
     private String description;

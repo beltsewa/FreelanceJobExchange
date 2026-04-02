@@ -13,6 +13,7 @@ import java.util.UUID;
 @Setter
 public class ResponseTaskDTO
 {
+    private UUID id;
     private TaskResponse task;
     private UUID authorId;
     private String comment;
