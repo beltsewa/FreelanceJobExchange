@@ -118,15 +118,6 @@
         </repository>
     </repositories>
     <build>
-<!--        <resources>-->
-<!--            <resource>-->
-<!--                <filtering>false</filtering>-->
-<!--                <directory>${basedir}/src/main/resources</directory>-->
-<!--                <includes>-->
-<!--                    <include>resources</include>-->
-<!--                </includes>-->
-<!--            </resource>-->
-<!--        </resources>-->
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

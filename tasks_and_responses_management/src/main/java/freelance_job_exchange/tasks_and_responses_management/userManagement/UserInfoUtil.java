@@ -31,7 +31,7 @@ public class UserInfoUtil
     }
 
     public void ifNotCustomerOrContractorForbiddenException(User author) throws ForbiddenActionException {
-        if(!isUserCustomer(author) || !isUserContractor(author))
+        if(!isUserCustomer(author) && !isUserContractor(author))
             throw new ForbiddenActionException();
     }
 

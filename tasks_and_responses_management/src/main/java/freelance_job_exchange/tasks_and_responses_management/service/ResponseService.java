@@ -10,6 +10,7 @@ import freelance_job_exchange.tasks_and_responses_management.entity.Task;
 import freelance_job_exchange.tasks_and_responses_management.entity.statuses.ResponseStatus;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.*;
 import freelance_job_exchange.tasks_and_responses_management.repository.ResponseRepository;
+import freelance_job_exchange.tasks_and_responses_management.userManagement.User;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -108,12 +109,12 @@ public class ResponseService
     }
 
     //все отклики на задание
-    public List<Response> getAllResponsesToTask(Task task)
+    public List<Response> getAllResponsesToTask(Task task, UUID author)
     {
         List<Response> res = new ArrayList<>();
         for (Response response : getAllActualResponses())
         {
-            if (response.getTask().equals(task))
+            if (response.getTask().equals(task) && task.getCustomerId().equals(author))
                 res.add(response);
         }
         return res;
@@ -125,7 +126,10 @@ public class ResponseService
         List<Response> res = new ArrayList<>();
         for (Task task : taskService.getAllCustomersTasks(customerId))
         {
-            res.addAll(getAllResponsesToTask(task));
+            for(Response r : getAllResponsesToTask(task, customerId))
+            {
+                res.add(r);
+            }
         }
         return res;
     }

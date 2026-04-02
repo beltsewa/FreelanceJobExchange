@@ -4,10 +4,7 @@ import freelance_job_exchange.tasks_and_responses_management.DTO.TaskRequest;
 import freelance_job_exchange.tasks_and_responses_management.DTO.TaskResponse;
 import freelance_job_exchange.tasks_and_responses_management.MyEmailSender;
 import freelance_job_exchange.tasks_and_responses_management.entity.Task;
-import freelance_job_exchange.tasks_and_responses_management.exceptions.EmptyServerResponseException;
-import freelance_job_exchange.tasks_and_responses_management.exceptions.ErrorResponseException;
-import freelance_job_exchange.tasks_and_responses_management.exceptions.ForbiddenActionException;
-import freelance_job_exchange.tasks_and_responses_management.exceptions.NotFoundTaskException;
+import freelance_job_exchange.tasks_and_responses_management.exceptions.*;
 import freelance_job_exchange.tasks_and_responses_management.service.TaskService;
 import freelance_job_exchange.tasks_and_responses_management.userManagement.User;
 import freelance_job_exchange.tasks_and_responses_management.userManagement.UserInfoUtil;
@@ -139,8 +136,7 @@ public class TaskController
     @Operation(summary = "Блокировка задачи", description = "Требуется авторизация под аккаунтом с ролью ADMIN")
     @PostMapping("/blockTask")
     public ResponseEntity<?> blockTask(@RequestHeader("Authorization") String authHeader, @RequestParam UUID taskId)
-            throws NotFoundTaskException, EmptyServerResponseException, ErrorResponseException, IOException, ForbiddenActionException
-    {
+            throws NotFoundTaskException, EmptyServerResponseException, ErrorResponseException, IOException, ForbiddenActionException, EmailSendErrorException {
         User author = userInfo.authentificateUser(authHeader);
         userInfo.ifNotAdminForbiddenException(author);
         Task task = taskService.getTaskById(taskId);
@@ -181,5 +177,11 @@ public class TaskController
     private ResponseEntity<?> handleIOException(IOException ex)
     {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(EmailSendErrorException.class)
+    private ResponseEntity<?> handleEmailSendErrorException(EmailSendErrorException ex)
+    {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.SERVICE_UNAVAILABLE);
     }
 }

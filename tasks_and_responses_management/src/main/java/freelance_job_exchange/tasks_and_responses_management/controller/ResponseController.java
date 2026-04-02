@@ -1,6 +1,7 @@
 package freelance_job_exchange.tasks_and_responses_management.controller;
 
 import freelance_job_exchange.tasks_and_responses_management.DTO.*;
+import freelance_job_exchange.tasks_and_responses_management.ErrorsStatusesEnum;
 import freelance_job_exchange.tasks_and_responses_management.MyEmailSender;
 import freelance_job_exchange.tasks_and_responses_management.entity.Response;
 import freelance_job_exchange.tasks_and_responses_management.entity.Task;
@@ -10,6 +11,7 @@ import freelance_job_exchange.tasks_and_responses_management.service.TaskService
 import freelance_job_exchange.tasks_and_responses_management.userManagement.User;
 import freelance_job_exchange.tasks_and_responses_management.userManagement.UserInfoUtil;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,8 +42,7 @@ public class ResponseController
             CanNotCreateTaskResponseException,
             EmptyServerResponseException,
             ErrorResponseException,
-            IOException
-    {
+            IOException, EmailSendErrorException {
         User author = userInfo.authentificateUser(authHeader);
         userInfo.ifNotContractorForbiddenException(author);
         ResponseDTO responseDTO = new ResponseDTO(null, taskResponseRequest.getTaskId(), author.getId(), taskResponseRequest.getComment());
@@ -64,7 +65,7 @@ public class ResponseController
             ErrorResponseException,
             IOException,
             ForbiddenActionException,
-            CanNotCreateAppealResponseException
+            CanNotCreateAppealResponseException, EmailSendErrorException
     {
         User author = userInfo.authentificateUser(authHeader);
         userInfo.ifNotAdminForbiddenException(author);
@@ -146,11 +147,11 @@ public class ResponseController
         User author = userInfo.authentificateUser(authHeader);
         userInfo.ifNotCustomerForbiddenException(author);
         Task task = taskService.getTaskById(taskId);
-        if(task.getCustomerId().equals(author.getId()))
+        if(!task.getCustomerId().equals(author.getId()))
             throw new ForbiddenActionException();
 
         List<ResponseTaskDTO> res = new ArrayList<>();
-        for(Response response : responseService.getAllResponsesToTask(task))
+        for(Response response : responseService.getAllResponsesToTask(task, author.getId()))
         {
             res.add(responseService.responseToResponseTaskDTO(response));
         }
@@ -245,6 +246,12 @@ public class ResponseController
     private ResponseEntity<?> handleCanNotCreateTaskResponseException(CanNotCreateTaskResponseException ex)
     {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(EmailSendErrorException.class)
+    private ResponseEntity<?> handleEmailSendErrorException(EmailSendErrorException ex)
+    {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.SERVICE_UNAVAILABLE);
     }
 
 }

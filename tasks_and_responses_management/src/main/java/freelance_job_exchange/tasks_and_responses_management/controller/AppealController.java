@@ -1,5 +1,6 @@
 package freelance_job_exchange.tasks_and_responses_management.controller;
 
+import freelance_job_exchange.tasks_and_responses_management.DTO.AppealFirstRequestDTO;
 import freelance_job_exchange.tasks_and_responses_management.DTO.AppealRequest;
 import freelance_job_exchange.tasks_and_responses_management.DTO.AppealResponse;
 import freelance_job_exchange.tasks_and_responses_management.MyEmailSender;
@@ -32,7 +33,7 @@ public class AppealController
 
     @Operation(summary = "Создание обращения", description = "Требуется авторизация подтверждённым аккаунтом с ролью CUSTOMER или CONTRACTOR.")
     @PostMapping("/addAppeal")
-    public ResponseEntity<?> addNewAppeal(@RequestHeader("Authorization") String authHeader, @RequestBody AppealRequest appealRequest)
+    public ResponseEntity<?> addNewAppeal(@RequestHeader("Authorization") String authHeader, @RequestBody AppealFirstRequestDTO appealRequest)
             throws EmptyServerResponseException,
             ErrorResponseException,
             IOException,
@@ -40,8 +41,8 @@ public class AppealController
     {
         User author = userInfo.authentificateUser(authHeader);
         userInfo.ifNotCustomerOrContractorForbiddenException(author);
-        appealRequest.setAuthor(author.getId());
-        Appeal appealToSave = appealService.appealRequestToAppeal(appealRequest);
+        AppealRequest ar = new AppealRequest(author.getId(), appealRequest.getTheme(), appealRequest.getDescription());
+        Appeal appealToSave = appealService.appealRequestToAppeal(ar);
         appealService.saveAppeal(appealToSave);
         return new ResponseEntity<>(HttpStatus.OK);
     }

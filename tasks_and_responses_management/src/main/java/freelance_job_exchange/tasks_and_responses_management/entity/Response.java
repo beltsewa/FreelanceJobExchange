@@ -21,10 +21,12 @@ public class Response implements Serializable
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @Column(name = "appeal_id")
+    @ManyToOne
+    @JoinColumn(name = "appeal_id", referencedColumnName = "appeal_id")
     private Appeal appeal;
 
-    @Column(name = "task_id")
+    @ManyToOne
+    @JoinColumn(name = "task_id", referencedColumnName = "task_id")
     private Task task;
 
     @Column(name = "contractor_id")
