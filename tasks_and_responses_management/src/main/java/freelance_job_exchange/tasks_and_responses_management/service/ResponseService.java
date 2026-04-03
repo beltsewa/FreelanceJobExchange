@@ -52,12 +52,15 @@ public class ResponseService
     public Response getResponseById(UUID responseId)
             throws NotFoundResponseException
     {
+        Response responseRes = null;
         for(Response response : getAllActualResponses())
         {
             if(response.getId().equals(responseId))
-                return response;
+                responseRes = response;
         }
-        throw new NotFoundResponseException();
+        if (responseRes == null)
+            throw new NotFoundResponseException();
+        return responseRes;
     }
 
     public Response addResponseToTask(Response response)

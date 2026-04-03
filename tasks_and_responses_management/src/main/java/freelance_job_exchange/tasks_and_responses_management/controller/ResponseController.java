@@ -167,9 +167,9 @@ public class ResponseController
             NotFoundResponseException,
             CanNotCloseResponseException, EmailSendErrorException {
         User author = userInfo.authentificateUser(authHeader);
+        Response response = responseService.getResponseById(responseId);
         userInfo.ifNotCustomerForbiddenException(author);
         responseService.closeTaskResponse(responseId, author.getId());
-        Response response = responseService.getResponseById(responseId);
         String contractorEmail = userInfo.getUserEmail(response.getAuthorId(), authHeader);
         emailSender.sendMessageAboutMarkingTaskResponseAsDone(contractorEmail, response.getTask().getName(), author.getLogin());
         return new ResponseEntity<>(HttpStatus.OK);

@@ -46,8 +46,8 @@ public class UserInfoUtil
     }
 
     private final String USER_SERVICE_HOST_DOCKER = "http://172.17.0.1:8080";
-    private final String USER_SERVICE_HOST_LOCAL = USER_SERVICE_HOST_DOCKER;
-//    private final String USER_SERVICE_HOST_LOCAL = "http://localhost:8080";
+//    private final String USER_SERVICE_HOST_LOCAL = USER_SERVICE_HOST_DOCKER;
+    private final String USER_SERVICE_HOST_LOCAL = "http://localhost:8080";
 
     public User getMyProfileInfo(String authentificationToken)
             throws EmptyServerResponseException,
