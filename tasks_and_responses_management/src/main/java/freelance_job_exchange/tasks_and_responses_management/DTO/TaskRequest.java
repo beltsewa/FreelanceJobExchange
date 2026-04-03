@@ -6,7 +6,6 @@ import java.util.Date;
 import java.util.UUID;
 //@AllArgsConstructor
 @NoArgsConstructor
-//@RequiredArgsConstructor
 @Getter
 @Setter
 public class TaskRequest
@@ -15,4 +14,11 @@ public class TaskRequest
     private UUID author = null;
     private String description;
     private Double cost;
+
+    public TaskRequest(String name, String description, double cost)
+    {
+        this.name = name;
+        this.description = description;
+        this.cost = cost;
+    }
 }

@@ -74,8 +74,8 @@ public class ResponseController
 
         response.setAuthorId(author.getId());
         responseService.addResponseToAppeal(response);
-        String email = userInfo.getUserEmail(response.getTask().getCustomerId(), authHeader);
         ResponseAppealDTO responseAppealDTO = responseService.responseToResponseAppealDTO(response);
+        String email = userInfo.getUserEmail(response.getAppeal().getAuthor(), authHeader);
         emailSender.sendMessageAboutNewResponseToAppeal(email, responseAppealDTO);
         return new ResponseEntity<>(HttpStatus.OK);
     }
@@ -98,7 +98,7 @@ public class ResponseController
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
-    @Operation(summary = "Получение всех обращений, сделанных пользователем", description = "Требуется авторизация подтверждённым аккаунтом с ролью CONTRACTOR")
+    @Operation(summary = "Получение всех ответов на обращения, сделанные пользователем", description = "Требуется авторизация подтверждённым аккаунтом с ролью CONTRACTOR")
     @GetMapping("/getAllUsersAppealsResponses")
     public ResponseEntity<?> getAllUsersAppealsResponses(@RequestHeader("Authorization") String authHeader)
             throws EmptyServerResponseException,
@@ -107,12 +107,11 @@ public class ResponseController
             ForbiddenActionException
     {
         User author = userInfo.authentificateUser(authHeader);
-        userInfo.ifNotCustomerForbiddenException(author);
-        userInfo.ifNotContractorForbiddenException(author);
-        List<ResponseTaskDTO> res = new ArrayList<>();
+        userInfo.ifNotCustomerOrContractorForbiddenException(author);
+        List<ResponseAppealDTO> res = new ArrayList<>();
         for(Response response : responseService.getAllUsersAppealsResponses(author.getId()))
         {
-            res.add(responseService.responseToResponseTaskDTO(response));
+            res.add(responseService.responseToResponseAppealDTO(response));
         }
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
@@ -160,17 +159,37 @@ public class ResponseController
 
     @Operation(summary = "Отметить отклик на задачу как выполненный", description = "Требуется авторизация подтверждённым аккаунтом с ролью CUSTOMER. Параметр - id отклика")
     @PutMapping("/markTaskResponseAsDone")
+    public ResponseEntity<?> markTaskResponseAsDone(@RequestHeader("Authorization") String authHeader, @RequestParam UUID responseId)
+            throws EmptyServerResponseException,
+            ErrorResponseException,
+            IOException,
+            ForbiddenActionException,
+            NotFoundResponseException,
+            CanNotCloseResponseException, EmailSendErrorException {
+        User author = userInfo.authentificateUser(authHeader);
+        userInfo.ifNotCustomerForbiddenException(author);
+        responseService.closeTaskResponse(responseId, author.getId());
+        Response response = responseService.getResponseById(responseId);
+        String contractorEmail = userInfo.getUserEmail(response.getAuthorId(), authHeader);
+        emailSender.sendMessageAboutMarkingTaskResponseAsDone(contractorEmail, response.getTask().getName(), author.getLogin());
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @Operation(summary = "Отклонить отклик на задачу", description = "Требуется авторизация подтверждённым аккаунтом с ролью CUSTOMER. Параметр - id отклика")
+    @PutMapping("/closeTaskResponseAsDone")
     public ResponseEntity<?> closeTaskResponse(@RequestHeader("Authorization") String authHeader, @RequestParam UUID responseId)
             throws EmptyServerResponseException,
             ErrorResponseException,
             IOException,
             ForbiddenActionException,
             NotFoundResponseException,
-            CanNotCloseResponseException
-    {
+            CanNotCloseResponseException, EmailSendErrorException {
         User author = userInfo.authentificateUser(authHeader);
         userInfo.ifNotCustomerForbiddenException(author);
-        responseService.closeTaskResponse(responseId, author.getId());
+        responseService.canselTaskResponse(responseId, author.getId());
+        Response response = responseService.getResponseById(responseId);
+        String contractorEmail = userInfo.getUserEmail(response.getAuthorId(), authHeader);
+        emailSender.sendMessageAboutMarkingTaskResponseAsCancel(contractorEmail, response.getTask().getName(), author.getLogin());
         return new ResponseEntity<>(HttpStatus.OK);
     }
 

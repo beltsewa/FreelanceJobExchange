@@ -4,6 +4,7 @@ import com.freelanceJobExchange.usersManagement.EmailSender;
 import freelance_job_exchange.tasks_and_responses_management.DTO.AppealResponse;
 import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseAppealDTO;
 import freelance_job_exchange.tasks_and_responses_management.DTO.ResponseTaskDTO;
+import freelance_job_exchange.tasks_and_responses_management.DTO.TaskResponse;
 import freelance_job_exchange.tasks_and_responses_management.entity.Response;
 import freelance_job_exchange.tasks_and_responses_management.exceptions.EmailSendErrorException;
 
@@ -29,5 +30,13 @@ public class MyEmailSender
 
     public void sendMessageAboutNewResponseToAppeal(String email, ResponseAppealDTO response) throws EmailSendErrorException {
         sendNotification(email, "На ваше обращение \"" + response.getAppeal().getTheme() + "\" пришел ответ от администратора!", response.getComment());
+    }
+
+    public void sendMessageAboutMarkingTaskResponseAsDone(String email, String taskName, String customerLogin) throws EmailSendErrorException {
+        sendNotification(email, "Заказчик отметил ваш отклик выполненным! Договоритесь об оплате", "Заказчик " + customerLogin + " отметил ваш отклик на задание \"" + taskName + "\" как выполненный");
+    }
+
+    public void sendMessageAboutMarkingTaskResponseAsCancel(String email, String taskName, String customerLogin) throws EmailSendErrorException {
+        sendNotification(email, "Заказчик отклонил ваш отклик.", "Заказчик " + customerLogin + " отклонил ваш отклик на задание \"" + taskName + "\"");
     }
 }
