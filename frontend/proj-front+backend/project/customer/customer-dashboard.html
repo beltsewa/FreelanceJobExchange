@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет заказчика | ProQuik</title>
+    <link rel="shortcuy icon" href="../pro.png" >
+    <link rel="stylesheet" href="customer-dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Боковое меню -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Заказчик</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="customer-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="create-task.html"><span>➕</span> Создать задание</a></li>
+                    <li><a href="responses.html"><span>👥</span> Отклики</a></li>
+                    <li><a href="settings.html"><span>⚙️</span> Настройки</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3>15 000 ₽</h3>
+                    <button class="btn-deposit">Пополнить</button>
+                </div>
+                 <button class="btn-logout" id="logoutBtn">Выход</button>
+            </div>
+<script>
+    // Обработчик выхода
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+        console.log('Выход из системы');
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '../login/login.html';
+    });
+</script>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Верхняя панель -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Главная</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">А</div>
+                        <span>Анна Смирнова</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Статистика -->
+            <section class="stats-cards">
+                <div class="stat-card">
+                    <h3>Активные задания</h3>
+                    <p class="stat-number">4</p>
+                    <span class="stat-trend">+2 за неделю</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Завершенные</h3>
+                    <p class="stat-number">12</p>
+                    <span class="stat-trend">Всего проектов</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Потрачено</h3>
+                    <p class="stat-number">45 000 ₽</p>
+                    <span class="stat-trend">За все время</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Исполнители</h3>
+                    <p class="stat-number">8</p>
+                    <span class="stat-trend">Сотрудничают</span>
+                </div>
+            </section>
+
+            <!-- Быстрые действия -->
+            <section class="quick-actions">
+                <h2>Быстрые действия</h2>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="location.href='create-task.html'">
+                        <span class="action-icon">➕</span>
+                        Создать задание
+                    </button>
+                    <button class="action-btn" onclick="location.href='#deposit'">
+                        <span class="action-icon">💰</span>
+                        Пополнить счет
+                    </button>
+                </div>
+            </section>
+
+            <!-- Активные задания -->
+            <section class="active-tasks">
+                <div class="section-header">
+                    <h2>Мои активные задания</h2>
+                    <a href="tasks.html" class="view-all">Все задания →</a>
+                </div>
+                
+                <div class="tasks-list">
+                    <div class="task-card">
+                        <div class="task-header">
+                            <h3>Разработка сайта-визитки</h3>
+                            <span class="task-status in-progress">В работе</span>
+                        </div>
+                        <div class="task-body">
+                            <div class="task-info">
+                                <span>📁 Сайты</span>
+                                <span>⏰ до 25.03.2026</span>
+                            </div>
+                            <div class="task-meta">
+                                <span class="task-budget">Бюджет: 15 000 ₽</span>
+                            </div>
+                        </div>
+                        <div class="task-footer">
+                            <button class="btn-small">Детали задания</button>
+                        </div>
+                    </div>
+
+                    <div class="task-card">
+                        <div class="task-header">
+                            <h3>Написать текст для лендинга</h3>
+                            <span class="task-status new">Новый</span>
+                        </div>
+                        <div class="task-body">
+                            <div class="task-info">
+                                <span>📁 Тексты</span>
+                                <span>⏰ до 20.03.2026</span>
+                            </div>
+                            <div class="task-meta">
+                                <span class="task-budget">Бюджет: 5 000 ₽</span>
+                            </div>
+                        </div>
+                        <div class="task-footer">
+                            <button class="btn-small">Детали задания</button>
+                        </div>
+                    </div>
+
+                    <div class="task-card">
+                        <div class="task-header">
+                            <h3>Дизайн логотипа</h3>
+                            <span class="task-status review">На проверке</span>
+                        </div>
+                        <div class="task-body">
+                            <div class="task-info">
+                                <span>📁 Дизайн</span>
+                                <span>⏰ до 18.03.2026</span>
+                            </div>
+                            <div class="task-meta">
+                                <span class="task-budget">Бюджет: 8 000 ₽</span>
+                            </div>
+                        </div>
+                        <div class="task-footer">
+                            <button class="btn-small">Детали задания</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Последние отклики -->
+            <section class="recent-responses">
+                <div class="section-header">
+                    <h2>Новые отклики</h2>
+                    <a href="responses.html" class="view-all">Все отклики →</a>
+                </div>
+                
+                <div class="responses-list">
+                    <div class="response-item">
+                        <div class="executor-info">
+                            <div class="executor-avatar">Д</div>
+                            <div class="executor-details">
+                                <h4>Дмитрий Волков</h4>
+                                <p>Web разработчик</p>
+                            </div>
+                        </div>
+                        <div class="response-details">
+                            <p class="response-task">Отклик на: <strong>Разработка сайта-визитки</strong></p>
+                            <p class="response-price">Предложение: 14 000 ₽</p>
+                        </div>
+                        <div class="response-actions">
+                            <button class="btn-small btn-success">Выбрать</button>
+                        </div>
+                    </div>
+
+                    <div class="response-item">
+                        <div class="executor-info">
+                            <div class="executor-avatar">Е</div>
+                            <div class="executor-details">
+                                <h4>Елена Соколова</h4>
+                                <p>Копирайтер</p>
+                            </div>
+                        </div>
+                        <div class="response-details">
+                            <p class="response-task">Отклик на: <strong>Написать текст для лендинга</strong></p>
+                            <p class="response-price">Предложение: 5 000 ₽</p>
+                        </div>
+                        <div class="response-actions">
+                            <button class="btn-small btn-success">Выбрать</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            </main>
+    </div>
+<script src="../login/api/config.js"></script>
+<script src="../login/api/auth-api.js"></script>
+<script src="../login/api/tasks-api.js"></script>
+<script src="../login/api/client.js"></script>
+<script src="customer-dashboard.js"></script>
+</body>
+</html>

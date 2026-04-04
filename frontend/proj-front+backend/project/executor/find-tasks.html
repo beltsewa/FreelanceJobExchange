@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск заказов | ProQuik</title>
+    <link rel="shortcut icon" href="../pro.png">
+    <link rel="stylesheet" href="executor-dashboard.css">
+    <style>
+        .filters-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-group label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .filter-group select,
+        .filter-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .search-results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .search-results-header h3 {
+            font-size: 18px;
+            color: #333;
+        }
+        
+        .search-results-header span {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .task-card {
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 10px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Исполнитель</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="executor-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li class="active"><a href="find-tasks.html"><span>🔍</span> Поиск заказов</a></li>
+                    <li><a href="my-tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="responses-history.html"><span>📝</span> Мои отклики</a></li>
+                    <li><a href="portfolio.html"><span>🎨</span> О себе</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3>23 500 ₽</h3>
+                    <button class="btn-withdraw">Вывести средства</button>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Выход</button>
+            </div>
+<script>
+    // Обработчик выхода
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+        console.log('Выход из системы');
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '../login/login.html';
+    });
+</script>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Поиск заказов</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">И</div>
+                        <span>Иван Петров</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Фильтры -->
+            <div class="filters-section">
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label>Категория</label>
+                        <select id="categoryFilter">
+                            <option value="all">Все категории</option>
+                            <option value="Сайты">Сайты</option>
+                            <option value="Дизайн">Дизайн</option>
+                            <option value="Тексты">Тексты</option>
+                            <option value="Программирование">Программирование</option>
+                            <option value="Маркетинг">Маркетинг</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Бюджет от (₽)</label>
+                        <input type="number" id="budgetFrom" placeholder="Минимальная сумма">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Бюджет до (₽)</label>
+                        <input type="number" id="budgetTo" placeholder="Максимальная сумма">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Сортировка</label>
+                        <select id="sortBy">
+                            <option value="newest">Сначала новые</option>
+                            <option value="budget-high">По бюджету (дороже)</option>
+                            <option value="budget-low">По бюджету (дешевле)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="filter-buttons">
+                    <button class="btn-small" id="resetFilters">Сбросить</button>
+                    <button class="btn-success" id="applyFilters" style="padding: 8px 20px;">Применить</button>
+                </div>
+            </div>
+
+            <!-- Результаты поиска -->
+            <div class="search-results-header">
+                <h3>Доступные задания</h3>
+                <span id="resultsCount">12 заданий</span>
+            </div>
+
+            <div id="tasksContainer" class="tasks-list">
+                <!-- Задания будут загружены через JS -->
+            </div>
+        </main>
+    </div>
+
+    <script src="../login/api/config.js"></script>
+    <script src="../login/api/auth-api.js"></script>
+    <script src="../login/api/tasks-api.js"></script>
+    <script>
+        let availableTasks = [];
+
+        (function() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.login) {
+                document.querySelector('.user-profile span').textContent = user.login;
+                document.querySelector('.avatar').textContent = user.login[0].toUpperCase();
+            }
+        })();
+
+        async function loadTasks() {
+            const container = document.getElementById('tasksContainer');
+            container.innerHTML = '<div class="empty-state">Загрузка...</div>';
+            try {
+                availableTasks = await TasksAPI.getAllActualTasks();
+                renderTasks();
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state">Не удалось загрузить задания: ' + e.message + '</div>';
+            }
+        }
+
+        function renderTasks() {
+            let filtered = [...availableTasks];
+
+            const from = parseInt(document.getElementById('budgetFrom').value);
+            const to = parseInt(document.getElementById('budgetTo').value);
+            const sort = document.getElementById('sortBy').value;
+
+            if (from) filtered = filtered.filter(t => (t.cost || 0) >= from);
+            if (to) filtered = filtered.filter(t => (t.cost || 0) <= to);
+
+            if (sort === 'budget-high') filtered.sort((a, b) => (b.cost || 0) - (a.cost || 0));
+            if (sort === 'budget-low') filtered.sort((a, b) => (a.cost || 0) - (b.cost || 0));
+
+            document.getElementById('resultsCount').textContent = filtered.length + ' заданий';
+
+            const container = document.getElementById('tasksContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state">Заданий не найдено.</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(task => `
+                <div class="task-card">
+                    <div class="task-header">
+                        <h3>${task.name || '—'}</h3>
+                    </div>
+                    <div class="task-body">
+                        <p class="task-description">${task.description || ''}</p>
+                        <div class="task-info">
+                            <span>💰 ${task.cost ? task.cost.toLocaleString() + ' ₽' : 'не указан'}</span>
+                            <span>👤 ${task.author || '—'}</span>
+                            <span>📅 ${task.publicationDate ? new Date(task.publicationDate).toLocaleDateString('ru-RU') : ''}</span>
+                        </div>
+                    </div>
+                    <div class="task-footer">
+                        <button class="btn-small btn-success" onclick="respondToTask('${task.id}', '${(task.name || '').replace(/'/g, "\\'")}')">Откликнуться</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.respondToTask = async function(taskId, taskName) {
+            const comment = prompt(`Отклик на задание "${taskName}":\nВаш комментарий:`);
+            if (comment === null) return;
+            const normalizedTaskId = String(taskId || '').trim();
+            if (!normalizedTaskId) {
+                alert('Ошибка: не найден ID задания');
+                return;
+            }
+            try {
+                await TasksAPI.addResponseToTask({ taskId: normalizedTaskId, comment: comment.trim() });
+                alert('✓ Отклик отправлен!');
+            } catch (e) {
+                alert('Ошибка: ' + e.message);
+            }
+        };
+
+        document.getElementById('applyFilters').addEventListener('click', renderTasks);
+        document.getElementById('resetFilters').addEventListener('click', () => {
+            document.getElementById('budgetFrom').value = '';
+            document.getElementById('budgetTo').value = '';
+            document.getElementById('sortBy').value = 'newest';
+            renderTasks();
+        });
+
+        document.querySelector('.btn-withdraw').onclick = () => alert('Вывод средств через ЮMoney. Минимальная сумма: 1000 ₽');
+        document.querySelector('.btn-logout').onclick = () => { localStorage.clear(); window.location.href = '../login/login.html'; };
+
+        loadTasks();
+    </script>
+</body>
+</html>

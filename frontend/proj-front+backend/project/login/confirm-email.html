@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подтверждение email | ProQuik</title>
+    <link rel="stylesheet" href="login.css">
+    <style>
+        .confirm-section {
+            text-align: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .code-input {
+            font-size: 24px;
+            letter-spacing: 10px;
+            text-align: center;
+            width: 250px;
+            margin: 20px auto;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .resend-link {
+            margin-top: 20px;
+            color: #667eea;
+            cursor: pointer;
+        }
+        .resend-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="info-section">
+            <div class="logo">
+                <h1>ProQuik</h1>
+                <p>Подтверждение email</p>
+            </div>
+        </div>
+
+        <div class="login-section">
+            <div class="login-form confirm-section">
+                <h2>Подтверждение email</h2>
+                
+                <p id="emailDisplay"></p>
+                <p>Введите код подтверждения, отправленный на вашу почту</p>
+                
+                <div class="form-group">
+                    <label>Код подтверждения</label>
+                    <input type="text" id="confirmCode" class="code-input" maxlength="4" placeholder="0000">
+                </div>
+                
+                <div class="form-buttons">
+                    <button class="btn btn-primary" id="confirmBtn">Подтвердить</button>
+                </div>
+                
+                <div class="resend-link" id="resendLink">
+                    Не пришел код? Отправить повторно
+                </div>
+                
+                <div class="resend-link" id="backToLogin">
+                    ← Вернуться на страницу входа
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+     
+document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const email = urlParams.get('email');
+    
+    const emailDisplay = document.getElementById('emailDisplay');
+    if (emailDisplay) {
+        emailDisplay.textContent = email ? `На почту ${email} отправлен код` : 'На вашу почту отправлен код';
+    }
+});
+
+// Подтверждение email
+document.getElementById('confirmBtn').addEventListener('click', async () => {
+    const code = document.getElementById('confirmCode').value;
+    const token = localStorage.getItem('access_token');
+    
+    if (!code || code.length < 6) {
+        alert('Введите 6-значный код подтверждения');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/authentification/confirmUserEmail', {
+            method: 'PUT',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(code)
+        });
+        
+        const data = await response.text();
+        console.log('Подтверждение:', data);
+        
+        if (response.ok) {
+            alert('✅ Email успешно подтвержден! Теперь вы можете войти.');
+            window.location.href = 'login.html';
+        } else {
+            throw new Error(data || 'Неверный код');
+        }
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Ошибка подтверждения: ' + error.message);
+    }
+});
+
+// Повторная отправка кода
+document.getElementById('resendLink').addEventListener('click', async () => {
+    const token = localStorage.getItem('access_token');
+    
+    try {
+        const response = await fetch('/authentification/sendConfirmEmail', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        const data = await response.text();
+        console.log('Повторная отправка:', data);
+        alert('Код подтверждения отправлен повторно');
+        
+    } catch (error) {
+        alert('Ошибка: ' + error.message);
+    }
+});
+
+// Вернуться на страницу входа
+document.getElementById('backToLogin')?.addEventListener('click', () => {
+    window.location.href = 'login.html';
+});
+    </script>
+</body>
+</html>

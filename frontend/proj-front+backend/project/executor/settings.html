@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки профиля | ProQuik</title>
+    <link rel="stylesheet" href="executor-dashboard.css">
+    <style>
+        .settings-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .settings-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .settings-card h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-save:hover {
+            opacity: 0.9;
+        }
+        .profile-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .profile-info p {
+            margin: 5px 0;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p id="userRole">Загрузка...</p>
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="executor-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="find-tasks.html"><span>🔍</span> Поиск заказов</a></li>
+                    <li><a href="my-tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="responses-history.html"><span>📝</span> Мои отклики</a></li>
+                    <li><a href="portfolio.html"><span>🎨</span> О себе</a></li>
+                    <li class="active"><a href="settings.html"><span>⚙️</span> Настройки</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3>15 000 ₽</h3>
+                    <button class="btn-withdraw">Вывести средства</button>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Выход</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Настройки профиля</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar" id="userAvatar">А</div>
+                        <span id="userName">Загрузка...</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="settings-container">
+                <div id="successMessage" class="success-message"></div>
+                <div id="errorMessage" class="error-message"></div>
+
+                <!-- Информация о профиле -->
+                <div class="settings-card">
+                    <h3>Информация о профиле</h3>
+                    <div class="profile-info">
+                        <p><strong>ID:</strong> <span id="profileId">-</span></p>
+                        <p><strong>Логин:</strong> <span id="profileLogin">-</span></p>
+                        <p><strong>Email:</strong> <span id="profileEmail">-</span></p>
+                        <p><strong>Роль:</strong> <span id="profileRole">-</span></p>
+                        <p><strong>Статус:</strong> <span id="profileStatus">-</span></p>
+                    </div>
+                </div>
+
+                <!-- Изменение логина -->
+                <div class="settings-card">
+                    <h3>Изменение логина</h3>
+                    <div class="form-group">
+                        <label>Новый логин</label>
+                        <input type="text" id="newLogin" placeholder="Введите новый логин">
+                    </div>
+                    <button class="btn-save" onclick="changeLogin()">Изменить логин</button>
+                </div>
+
+                <!-- Изменение email -->
+                <div class="settings-card">
+                    <h3>Изменение email</h3>
+                    <div class="form-group">
+                        <label>Новый email</label>
+                        <input type="email" id="newEmail" placeholder="Введите новый email">
+                    </div>
+                    <button class="btn-save" onclick="changeEmail()">Изменить email</button>
+                </div>
+
+                <!-- Изменение пароля -->
+                <div class="settings-card">
+                    <h3>Изменение пароля</h3>
+                    <div class="form-group">
+                        <label>Текущий пароль</label>
+                        <input type="password" id="oldPassword" placeholder="Введите текущий пароль">
+                    </div>
+                    <div class="form-group">
+                        <label>Новый пароль</label>
+                        <input type="password" id="newPassword" placeholder="Введите новый пароль (мин. 6 символов)">
+                    </div>
+                    <div class="form-group">
+                        <label>Подтверждение пароля</label>
+                        <input type="password" id="confirmPassword" placeholder="Повторите новый пароль">
+                    </div>
+                    <button class="btn-save" onclick="changePassword()">Изменить пароль</button>
+                </div>
+
+                <!-- Изменение описания профиля -->
+                <div class="settings-card">
+                    <h3>Описание профиля</h3>
+                    <div class="form-group">
+                        <label>О себе</label>
+                        <textarea id="profileDescription" placeholder="Расскажите о себе, вашем опыте и навыках..."></textarea>
+                    </div>
+                    <button class="btn-save" onclick="changeDescription()">Сохранить описание</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+<script src="../login/api/client.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const token = API.Storage.getToken();
+        if (!token) {
+            window.location.href = '../login/login.html';
+            return;
+        }
+        await loadProfile();
+        
+        document.getElementById('logoutBtn').onclick = () => {
+            API.Storage.clear();
+            window.location.href = '../login/login.html';
+        };
+    });
+
+    async function loadProfile() {
+        try {
+            const profile = await API.users.getMyProfileDetails();
+            const role = profile.role?.authority || profile.role;
+            
+            document.getElementById('profileId').textContent = profile.id;
+            document.getElementById('profileLogin').textContent = profile.login;
+            document.getElementById('profileEmail').textContent = profile.email;
+            document.getElementById('profileRole').textContent = role;
+            const userRoleEl = document.getElementById('userRole');
+            if (userRoleEl) userRoleEl.textContent = role === 'ADMIN' ? 'Администратор' : (role === 'CONTRACTOR' ? 'Исполнитель' : 'Заказчик');
+            document.getElementById('profileStatus').textContent = profile.isConfirmed ? 'Подтвержден' : 'Не подтвержден';
+            document.getElementById('profileDescription').value = profile.profileDescription || '';
+            document.getElementById('userName').textContent = profile.login;
+            document.getElementById('userAvatar').textContent = profile.login.charAt(0).toUpperCase();
+        } catch (error) {
+            showError('Ошибка загрузки профиля: ' + error.message);
+        }
+    }
+
+    window.changeLogin = async () => {
+        const newLogin = document.getElementById('newLogin').value;
+        if (!newLogin) return showError('Введите новый логин');
+        try {
+            await API.users.editLogin(newLogin);
+            showSuccess('Логин изменен!');
+            loadProfile();
+        } catch (error) {
+            showError('Ошибка: ' + error.message);
+        }
+    };
+
+    window.changeEmail = async () => {
+        const newEmail = document.getElementById('newEmail').value;
+        if (!newEmail || !newEmail.includes('@')) return showError('Введите корректный email');
+        try {
+            await API.users.editEmail(newEmail);
+            showSuccess('Email изменен! Подтвердите новый email.');
+            loadProfile();
+        } catch (error) {
+            showError('Ошибка: ' + error.message);
+        }
+    };
+
+    window.changePassword = async () => {
+        const oldPass = document.getElementById('oldPassword').value;
+        const newPass = document.getElementById('newPassword').value;
+        const confirmPass = document.getElementById('confirmPassword').value;
+        
+        if (!oldPass || !newPass) return showError('Заполните все поля');
+        if (newPass.length < 6) return showError('Пароль минимум 6 символов');
+        if (newPass !== confirmPass) return showError('Пароли не совпадают');
+        
+        try {
+            await API.users.editPassword(newPass);
+            showSuccess('Пароль изменен!');
+            document.getElementById('oldPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+        } catch (error) {
+            showError('Ошибка: ' + error.message);
+        }
+    };
+
+    window.changeDescription = async () => {
+        const desc = document.getElementById('profileDescription').value;
+        try {
+            await API.users.editDescription(desc);
+            showSuccess('Описание сохранено!');
+        } catch (error) {
+            showError('Ошибка: ' + error.message);
+        }
+    };
+
+    function showSuccess(msg) {
+        const el = document.getElementById('successMessage');
+        el.textContent = msg;
+        el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 3000);
+    }
+
+    function showError(msg) {
+        const el = document.getElementById('errorMessage');
+        el.textContent = msg;
+        el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 3000);
+    }
+</script>
+</body>
+</html>

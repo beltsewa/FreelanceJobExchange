@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отклики | ProQuik</title>
+    <link rel="shortcuy icon" href="../pro.png" >
+    <link rel="stylesheet" href="customer-dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Боковое меню -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Заказчик</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="customer-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="create-task.html"><span>➕</span> Создать задание</a></li>
+                    <li><a href="responses.html"><span>👥</span> Отклики</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3>15 000 ₽</h3>
+                    <button class="btn-deposit" onclick="location.href='deposit.html'">Пополнить</button>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Выход</button>
+            </div>
+<script>
+    // Обработчик выхода
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+        console.log('Выход из системы');
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '../login/login.html';
+    });
+</script>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Верхняя панель -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Отклики на задания</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile" onclick="location.href='profile.html'">
+                        <div class="avatar">А</div>
+                        <span>Анна Смирнова</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Список откликов -->
+            <div class="responses-list">
+                <div class="response-card" style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">Д</div>
+                            <div>
+                                <h3>Дмитрий Волков</h3>
+                                <p style="color: #666;">Web разработчик</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <p><strong>Задание:</strong> Разработка сайта-визитки</p>
+                        <p><strong>Предложение:</strong> 14 000 ₽</p>
+                        <p style="color: #666; font-size: 14px;">Опыт в разработке более 5 лет. Сделаю быстро и качественно.</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-success" style="padding: 8px 20px;" onclick="location.href='chat.html?user=dmitry'">Выбрать</button>
+                    </div>
+                </div>
+
+                <div class="response-card" style="background: white; padding: 20px; border-radius: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">Е</div>
+                            <div>
+                                <h3>Елена Соколова</h3>
+                                <p style="color: #666;">Копирайтер</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <p><strong>Задание:</strong> Написать текст для лендинга</p>
+                        <p><strong>Предложение:</strong> 5 000 ₽</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-success" style="padding: 8px 20px;">Выбрать</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+<script src="../login/api/config.js"></script>
+<script src="../login/api/auth-api.js"></script>
+<script src="../login/api/tasks-api.js"></script>
+<script src="customer-dashboard.js"></script>
+</body>
+</html>

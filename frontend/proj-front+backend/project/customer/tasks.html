@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои задания | ProQuik</title>
+    <link rel="shortcuy icon" href="../pro.png" >
+    <link rel="stylesheet" href="customer-dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Боковое -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Заказчик</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="customer-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="create-task.html"><span>➕</span> Создать задание</a></li>
+                    <li><a href="responses.html"><span>👥</span> Отклики</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3>15 000 ₽</h3>
+                    <button class="btn-deposit" onclick="location.href='deposit.html'">Пополнить</button>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Выход</button>
+            </div>
+<script>
+    // Обработчик выхода
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+        console.log('Выход из системы');
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '../login/login.html';
+    });
+</script>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Верхняя панель -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Мои задания</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile" onclick="location.href='profile.html'">
+                        <div class="avatar">А</div>
+                        <span>Анна Смирнова</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Фильтры -->
+            <div class="tasks-filters" style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                <select style="padding: 8px; border: 1px solid #ddd; border-radius: 5px; margin-right: 10px;">
+                    <option>Все статусы</option>
+                    <option>Черновики</option>
+                    <option>Опубликовано</option>
+                    <option>В работе</option>
+                    <option>На проверке</option>
+                    <option>Завершено</option>
+                </select>
+                <select style="padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    <option>Все категории</option>
+                    <option>Сайты</option>
+                    <option>Дизайн</option>
+                    <option>Тексты</option>
+                </select>
+            </div>
+
+            <!-- Список заданий (копируем из dashboard) -->
+            <div class="tasks-list">
+                <!-- Карточки заданий -->
+                <div class="task-card">
+                    <div class="task-header">
+                        <h3>Разработка сайта-визитки</h3>
+                        <span class="task-status in-progress">В работе</span>
+                    </div>
+                    <div class="task-body">
+                        <div class="task-info">
+                            <span>📁 Сайты</span>
+                            <span>⏰ до 25.03.2026</span>
+                        </div>
+                        <div class="task-meta">
+                            <span class="task-budget">Бюджет: 15 000 ₽</span>
+                        </div>
+                    </div>
+                    <div class="task-footer">
+                        <button class="btn-small" onclick="location.href='#'">Детали</button>
+                    </div>
+                </div>
+
+                <div class="task-card">
+                    <div class="task-header">
+                        <h3>Написать текст для лендинга</h3>
+                        <span class="task-status new">Новый</span>
+                    </div>
+                    <div class="task-body">
+                        <div class="task-info">
+                            <span>📁 Тексты</span>
+                            <span>⏰ до 20.03.2026</span>
+                        </div>
+                        <div class="task-meta">
+                            <span class="task-budget">Бюджет: 5 000 ₽</span>
+                        </div>
+                    </div>
+                    <div class="task-footer">
+                        <button class="btn-small" onclick="location.href='#'">Детали</button>
+                    </div>
+                </div>
+
+                <div class="task-card">
+                    <div class="task-header">
+                        <h3>Дизайн логотипа</h3>
+                        <span class="task-status review">На проверке</span>
+                    </div>
+                    <div class="task-body">
+                        <div class="task-info">
+                            <span>📁 Дизайн</span>
+                            <span>⏰ до 18.03.2026</span>
+                        </div>
+                        <div class="task-meta">
+                            <span class="task-budget">Бюджет: 8 000 ₽</span>
+                        </div>
+                    </div>
+                    <div class="task-footer">
+                        <button class="btn-small" onclick="location.href='#'">Детали</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+<script src="../login/api/config.js"></script>
+<script src="../login/api/auth-api.js"></script>
+<script src="../login/api/tasks-api.js"></script>
+<script src="customer-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление пользователями | ProQuik</title>
+    <link rel="stylesheet" href="../customer/customer-dashboard.css">
+    <style>
+        .users-table {
+            background: white;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        .status-active {
+            color: #28a745;
+            font-weight: 600;
+        }
+        .status-blocked {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        .btn-block {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-unblock {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .filters select, .filters input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Администратор</p>
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="admin-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li class="active"><a href="admin-users.html"><span>👥</span> Пользователи</a></li>
+                    <li><a href="admin-tasks.html"><span>📋</span> Задания</a></li>
+                    <li><a href="admin-complaints.html"><span>⚠️</span> Жалобы</a></li>
+                    <li><a href="admin-finance.html"><span>💰</span> Финансы</a></li>
+                    <li><a href="admin-settings.html"><span>⚙️</span> Настройки</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="platform-fee">
+                    <p>Комиссия платформы</p>
+                    <h3 id="platformFeeValue">10%</h3>
+                    <button class="btn-fee" onclick="editFee()">Изменить</button>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Выход</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Управление пользователями</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">А</div>
+                        <span id="adminName">Администратор</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="filters">
+                <select id="roleFilter">
+                    <option value="all">Все роли</option>
+                    <option value="CUSTOMER">Заказчики</option>
+                    <option value="CONTRACTOR">Исполнители</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Поиск по логину...">
+                <button onclick="loadUsers()" style="padding: 8px 20px; background: #667eea; color: white; border: none; border-radius: 5px;">Поиск</button>
+            </div>
+
+            <div class="users-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Логин</th>
+                            <th>Email</th>
+                            <th>Роль</th>
+                            <th>Статус</th>
+                            <th>Подтвержден</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr><td colspan="7" style="text-align: center;">Загрузка...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <div id="feeModal" class="modal">
+        <div class="modal-content">
+            <h3>Настройка комиссии платформы</h3>
+            <div class="form-group">
+                <label>Комиссия (%)</label>
+                <input type="number" id="feeInput" step="0.5" min="0" max="30" value="10">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-small" onclick="closeFeeModal()">Отмена</button>
+                <button class="btn-small btn-success" onclick="saveFee()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../login/api/client.js"></script>
+    <script>
+        let allUsers = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = API.Storage.getToken();
+            if (!token) {
+                window.location.href = '../login/login.html';
+                return;
+            }
+            loadUsers();
+            
+            document.getElementById('roleFilter').addEventListener('change', filterUsers);
+            document.getElementById('searchInput').addEventListener('input', filterUsers);
+            document.getElementById('logoutBtn').onclick = () => {
+                API.Storage.clear();
+                window.location.href = '../login/login.html';
+            };
+        });
+
+        async function loadUsers() {
+            try {
+                const customers = await API.users.getAllCustomers();
+                const contractors = await API.users.getAllContractors();
+                allUsers = [...customers, ...contractors];
+                filterUsers();
+            } catch (error) {
+                console.error('Error loading users:', error);
+                document.getElementById('usersTableBody').innerHTML = '<tr><td colspan="7" style="text-align: center;">Ошибка загрузки</td></tr>';
+            }
+        }
+
+        function filterUsers() {
+            const roleFilter = document.getElementById('roleFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filtered = allUsers;
+            
+            if (roleFilter !== 'all') {
+                filtered = filtered.filter(u => (u.role?.authority || u.role) === roleFilter);
+            }
+            if (searchTerm) {
+                filtered = filtered.filter(u => u.login.toLowerCase().includes(searchTerm));
+            }
+            renderUsers(filtered);
+        }
+
+        function renderUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">Пользователи не найдены</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = users.map((user, idx) => {
+                const role = user.role?.authority || user.role;
+                const isBlocked = user.isBlocked || false;
+                const isConfirmed = user.isConfirmed !== undefined ? user.isConfirmed : '—';
+
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${user.login}</td>
+                        <td>${user.email}</td>
+                        <td>${role === 'CUSTOMER' ? 'Заказчик' : 'Исполнитель'}</td>
+                        <td class="${isBlocked ? 'status-blocked' : 'status-active'}">${isBlocked ? 'Заблокирован' : 'Активен'}</td>
+                        <td>${isConfirmed === true ? '✅ Да' : isConfirmed === false ? '❌ Нет' : '—'}</td>
+                        <td>
+                            ${isBlocked ?
+                                `<button class="btn-unblock" onclick="unblockUser('${user.login}')">Разблокировать</button>` :
+                                `<button class="btn-block" onclick="blockUser('${user.login}')">Заблокировать</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.blockUser = async (login) => {
+            if (confirm(`Заблокировать пользователя ${login}?`)) {
+                try {
+                    await API.users.block(login);
+                    alert(`Пользователь ${login} заблокирован`);
+                    loadUsers();
+                } catch (error) {
+                    alert('Ошибка: ' + error.message);
+                }
+            }
+        };
+
+        window.unblockUser = async (login) => {
+            if (confirm(`Разблокировать пользователя ${login}?`)) {
+                try {
+                    await API.users.unblock(login);
+                    alert(`Пользователь ${login} разблокирован`);
+                    loadUsers();
+                } catch (error) {
+                    alert('Ошибка: ' + error.message);
+                }
+            }
+        };
+
+        window.editFee = function() {
+            const modal = document.getElementById('feeModal');
+            const input = document.getElementById('feeInput');
+            if (modal && input) {
+                input.value = localStorage.getItem('platformFee') || '10';
+                modal.style.display = 'flex';
+            }
+        };
+
+        window.closeFeeModal = function() {
+            document.getElementById('feeModal').style.display = 'none';
+        };
+
+        window.saveFee = function() {
+            const fee = document.getElementById('feeInput').value;
+            localStorage.setItem('platformFee', fee);
+            document.getElementById('platformFeeValue').textContent = fee + '%';
+            alert(`Комиссия платформы установлена: ${fee}%`);
+            closeFeeModal();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои отклики | ProQuik</title>
+    <link rel="shortcut icon" href="../pro.png">
+    <link rel="stylesheet" href="executor-dashboard.css">
+    <style>
+        .responses-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .responses-filters select {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .response-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+        
+        .response-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .response-left {
+            flex: 1;
+        }
+        
+        .response-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .response-details {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #666;
+            flex-wrap: wrap;
+        }
+        
+        .response-message {
+            font-size: 13px;
+            color: #999;
+            margin-top: 8px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-style: italic;
+        }
+        
+        .response-right {
+            text-align: right;
+            min-width: 140px;
+        }
+        
+        .response-price {
+            font-size: 18px;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 8px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .status-accepted {
+            background: #e8f5e9;
+            color: #28a745;
+        }
+        
+        .status-rejected {
+            background: #ffebee;
+            color: #dc3545;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 10px;
+            color: #999;
+        }
+        
+        .response-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .response-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .response-right {
+                text-align: center;
+            }
+            .response-details {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Исполнитель</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="executor-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="find-tasks.html"><span>🔍</span> Поиск заказов</a></li>
+                    <li><a href="my-tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li class="active"><a href="responses-history.html"><span>📝</span> Мои отклики</a></li>
+                    <li><a href="portfolio.html"><span>🎨</span> О себе</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3>23 500 ₽</h3>
+                    <button class="btn-withdraw">Вывести средства</button>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Выход</button>
+            </div>
+<script>
+    // Обработчик выхода
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+        console.log('Выход из системы');
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '../login/login.html';
+    });
+</script>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Мои отклики</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">И</div>
+                        <span>Иван Петров</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="responses-filters">
+                <select id="statusFilter">
+                    <option value="all">Все отклики (3)</option>
+                    <option value="pending">Ожидают ответа (1)</option>
+                    <option value="accepted">Принятые (1)</option>
+                    <option value="rejected">Отклоненные (1)</option>
+                </select>
+                <span id="responsesCount" style="color: #666;">Показано: 3 отклика</span>
+            </div>
+
+            <div id="responsesContainer"></div>
+        </main>
+    </div>
+
+    <script src="../login/api/config.js"></script>
+    <script src="../login/api/auth-api.js"></script>
+    <script src="../login/api/tasks-api.js"></script>
+    <script>
+        let responses = [];
+
+        // Загрузка имени пользователя
+        (function() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.login) {
+                document.querySelector('.user-profile span').textContent = user.login;
+                document.querySelector('.avatar').textContent = user.login[0].toUpperCase();
+            }
+        })();
+
+        // Загрузка откликов из API
+        async function loadResponses() {
+            try {
+                const data = await TasksAPI.getMyResponses();
+                responses = (Array.isArray(data) ? data : []).map(r => ({
+                    id: r.id,
+                    taskId: r.task?.id,
+                    taskTitle: r.task?.name || '—',
+                    category: '—',
+                    budget: r.task?.cost || 0,
+                    myPrice: r.task?.cost || 0,
+                    customer: r.task?.author || '—',
+                    date: r.createdAt ? new Date(r.createdAt).toLocaleDateString('ru-RU') : '—',
+                    status: r.status === 'PROCESS' ? 'accepted' : r.status === 'CANCEL' ? 'rejected' : 'pending',
+                    message: r.comment || '—'
+                }));
+            } catch(e) {
+                console.error('Failed to load responses:', e);
+            }
+            // Обновить счётчики в фильтре
+            const sel = document.getElementById('statusFilter');
+            sel.options[0].text = `Все отклики (${responses.length})`;
+            sel.options[1].text = `Ожидают ответа (${responses.filter(r=>r.status==='pending').length})`;
+            sel.options[2].text = `Принятые (${responses.filter(r=>r.status==='accepted').length})`;
+            sel.options[3].text = `Отклоненные (${responses.filter(r=>r.status==='rejected').length})`;
+            renderResponses();
+        }
+
+        function renderResponses() {
+            const filter = document.getElementById('statusFilter').value;
+            let filtered = responses;
+            if (filter !== 'all') {
+                filtered = responses.filter(r => r.status === filter);
+            }
+            
+            const container = document.getElementById('responsesContainer');
+            document.getElementById('responsesCount').textContent = `Показано: ${filtered.length} отклика`;
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state">📭 Нет откликов в этом разделе</div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(r => `
+                <div class="response-card">
+                    <div class="response-left">
+                        <div class="response-title">${r.taskTitle}</div>
+                        <div class="response-details">
+                            <span>📁 ${r.category}</span>
+                            <span>👤 ${r.customer}</span>
+                            <span>📅 ${r.date}</span>
+                            <span>💰 Бюджет: ${r.budget.toLocaleString()} ₽</span>
+                        </div>
+                        <div class="response-message">💬 "${r.message}"</div>
+                    </div>
+                    <div class="response-right">
+                        <div class="response-price">${r.myPrice.toLocaleString()} ₽</div>
+                        <span class="status-badge status-${r.status}">
+                            ${r.status === 'pending' ? '⏳ Ожидает ответа' : r.status === 'accepted' ? '✓ Принят' : '✗ Отклонен'}
+                        </span>
+                        ${r.status === 'accepted' ? 
+                            `<div style="margin-top: 10px;"><button class="btn-small" onclick="startWork(${r.id})">Начать работу</button></div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        window.startWork = function(responseId) {
+            const response = responses.find(r => r.id === responseId);
+            alert(`✓ Отлично! Вы выбраны исполнителем!\n\nЗадание: ${response.taskTitle}\nЗаказчик: ${response.customer}\n\nПерейдите в раздел "Мои задания" для начала работы.`);
+            window.location.href = 'my-tasks.html';
+        };
+        
+        document.getElementById('statusFilter').addEventListener('change', renderResponses);
+        document.querySelector('.btn-withdraw').onclick = () => alert('Вывод средств через ЮMoney. Минимальная сумма: 1000 ₽');
+        document.querySelector('.btn-logout').onclick = () => window.location.href = '../login/login.html';
+        
+        loadResponses();
+    </script>
+</body>
+</html>

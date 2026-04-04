@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прогресс задания | ProQuik</title>
+    <link rel="shortcut icon" href="../pro.png">
+    <link rel="stylesheet" href="executor-dashboard.css">
+    <style>
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .back-link:hover { text-decoration: underline; }
+
+        .progress-card {
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .progress-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+        }
+
+        .task-title-main {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 12px;
+        }
+
+        .task-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .meta-item { display: flex; flex-direction: column; gap: 3px; }
+        .meta-label { font-size: 12px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; }
+        .meta-value { font-size: 15px; font-weight: 600; color: #333; }
+        .meta-value.cost { color: #27ae60; font-size: 18px; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .status-PROCESS { background: #e3f2fd; color: #1565c0; }
+        .status-AWAITING_PAYMENT { background: #fff8e1; color: #f57f17; }
+        .status-DONE { background: #e8f5e9; color: #2e7d32; }
+        .status-CANCEL { background: #fce4ec; color: #c62828; }
+
+        .divider { border: none; border-top: 1px solid #f0f0f0; margin: 18px 0; }
+
+        .description-text {
+            font-size: 15px;
+            color: #555;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .comment-box {
+            background: #f8f9fc;
+            border-left: 4px solid #667eea;
+            padding: 14px 16px;
+            border-radius: 0 8px 8px 0;
+            font-size: 14px;
+            color: #444;
+            line-height: 1.6;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .btn-action {
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .loading { text-align: center; padding: 60px; color: #999; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Исполнитель</p>
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="executor-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="find-tasks.html"><span>🔍</span> Поиск заказов</a></li>
+                    <li class="active"><a href="my-tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="responses-history.html"><span>📝</span> Мои отклики</a></li>
+                    <li><a href="portfolio.html"><span>🎨</span> О себе</a></li>
+                    <li><a href="settings.html"><span>⚙️</span> Настройки</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3 id="balanceAmount">—</h3>
+                    <button class="btn-withdraw">Вывести средства</button>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Выход</button>
+            </div>
+            <script>
+                document.getElementById('logoutBtn').addEventListener('click', function() {
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    window.location.href = '../login/login.html';
+                });
+            </script>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title"><h1>Прогресс задания</h1></div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar" id="userAvatar">И</div>
+                        <span id="userName">Исполнитель</span>
+                    </div>
+                </div>
+            </header>
+
+            <a href="my-tasks.html" class="back-link">← Назад к заданиям</a>
+
+            <div id="loadingState" class="loading">Загрузка...</div>
+
+            <div id="taskContent" style="display:none">
+                <!-- Информация о задании -->
+                <div class="progress-card">
+                    <div class="task-title-main" id="taskName"></div>
+                    <div class="task-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Бюджет</span>
+                            <span class="meta-value cost" id="taskCost"></span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Заказчик</span>
+                            <span class="meta-value" id="taskAuthor"></span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Статус</span>
+                            <span class="status-badge" id="taskStatus"></span>
+                        </div>
+                    </div>
+                    <hr class="divider">
+                    <div style="font-size:15px;font-weight:600;color:#333;margin-bottom:10px">Описание</div>
+                    <div class="description-text" id="taskDescription"></div>
+                </div>
+
+                <!-- Мой отклик -->
+                <div class="progress-card">
+                    <h3>Мой отклик</h3>
+                    <div class="comment-box" id="myComment">Загрузка...</div>
+                </div>
+            </div>
+
+            <div id="notFoundState" class="loading" style="display:none">Задание не найдено.</div>
+        </main>
+    </div>
+
+    <script src="../login/api/config.js"></script>
+    <script src="../login/api/auth-api.js"></script>
+    <script src="../login/api/tasks-api.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const taskId = params.get('id');
+
+        const statusMap = {
+            PROCESS:          { label: 'В работе',          css: 'status-PROCESS' },
+            AWAITING_PAYMENT: { label: 'Ожидает оплаты',    css: 'status-AWAITING_PAYMENT' },
+            DONE:             { label: 'Завершено',          css: 'status-DONE' },
+            CANCEL:           { label: 'Отменено',           css: 'status-CANCEL' }
+        };
+
+        async function init() {
+            try {
+                const user = JSON.parse(localStorage.getItem('user') || '{}');
+                if (user.login) {
+                    document.getElementById('userName').textContent = user.login;
+                    document.getElementById('userAvatar').textContent = user.login[0].toUpperCase();
+                }
+            } catch(e) {}
+
+            if (!taskId) { showNotFound(); return; }
+
+            try {
+                const responses = await TasksAPI.getMyResponses();
+                const list = Array.isArray(responses) ? responses : [];
+                const response = list.find(r => String(r.task?.id) === String(taskId));
+
+                if (!response) { showNotFound(); return; }
+
+                const task = response.task;
+                document.getElementById('taskName').textContent = task.name || '—';
+                document.getElementById('taskCost').textContent = task.cost ? task.cost.toLocaleString('ru-RU') + ' ₽' : '—';
+                document.getElementById('taskAuthor').textContent = task.author || '—';
+                document.getElementById('taskDescription').textContent = task.description || 'Описание не указано';
+
+                const s = statusMap[response.status] || { label: response.status, css: 'status-PROCESS' };
+                const badge = document.getElementById('taskStatus');
+                badge.textContent = s.label;
+                badge.className = 'status-badge ' + s.css;
+
+                document.getElementById('myComment').textContent = response.comment || 'Комментарий не указан';
+
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('taskContent').style.display = 'block';
+            } catch(e) {
+                showNotFound();
+            }
+        }
+
+        function showNotFound() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('notFoundState').style.display = 'block';
+        }
+
+        init();
+    </script>
+</body>
+</html>

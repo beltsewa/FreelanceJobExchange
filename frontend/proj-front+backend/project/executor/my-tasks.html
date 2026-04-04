@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои задания | ProQuik</title>
+    <link rel="shortcut icon" href="../pro.png">
+    <link rel="stylesheet" href="executor-dashboard.css">
+    <style>
+        .tasks-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .tab-btn {
+            padding: 10px 25px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: all 0.3s;
+            border-radius: 5px;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 10px;
+            color: #999;
+        }
+        
+        .task-card {
+            margin-bottom: 15px;
+        }
+        
+        .task-status.completed {
+            background: #e8f5e9;
+            color: #28a745;
+        }
+        
+        .mark-done-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .mark-done-btn:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>ProQuik</h2>
+                <p>Исполнитель</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="executor-dashboard.html"><span>📊</span> Главная</a></li>
+                    <li><a href="find-tasks.html"><span>🔍</span> Поиск заказов</a></li>
+                    <li class="active"><a href="my-tasks.html"><span>📋</span> Мои задания</a></li>
+                    <li><a href="responses-history.html"><span>📝</span> Мои отклики</a></li>
+                    <li><a href="portfolio.html"><span>🎨</span> О себе</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="balance">
+                    <p>Баланс счета</p>
+                    <h3>23 500 ₽</h3>
+                    <button class="btn-withdraw">Вывести средства</button>
+                </div>
+                <button class="btn-logout" id="logoutBtn">Выход</button>
+            </div>
+<script>
+    // Обработчик выхода
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+        console.log('Выход из системы');
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '../login/login.html';
+    });
+</script>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Мои задания</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-profile">
+                        <div class="avatar">И</div>
+                        <span>Иван Петров</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="tasks-tabs">
+                <button class="tab-btn active" data-status="all">Все</button>
+                <button class="tab-btn" data-status="in-progress">В работе</button>
+                <button class="tab-btn" data-status="review">На проверке</button>
+                <button class="tab-btn" data-status="completed">Завершено</button>
+            </div>
+
+            <div id="tasksContainer" class="tasks-list"></div>
+        </main>
+    </div>
+
+    <script src="../login/api/config.js"></script>
+    <script src="../login/api/auth-api.js"></script>
+    <script src="../login/api/tasks-api.js"></script>
+    <script>
+        let myResponses = [];
+        let currentStatus = 'all';
+
+        (function() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.login) {
+                document.querySelector('.user-profile span').textContent = user.login;
+                document.querySelector('.avatar').textContent = user.login[0].toUpperCase();
+            }
+        })();
+
+        const statusMap = {
+            'PROCESS': { label: 'В работе', css: 'in-progress' },
+            'AWAITING_PAYMENT': { label: 'Ожидает оплаты', css: 'review' },
+            'DONE': { label: 'Завершено', css: 'completed' },
+            'CANCEL': { label: 'Отменено', css: 'cancelled' }
+        };
+
+        async function loadMyTasks() {
+            const container = document.getElementById('tasksContainer');
+            container.innerHTML = '<div class="empty-state">Загрузка...</div>';
+            try {
+                myResponses = await TasksAPI.getMyResponses();
+                renderTasks();
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state">Не удалось загрузить задания: ' + e.message + '</div>';
+            }
+        }
+
+        function renderTasks() {
+            let filtered = myResponses;
+            if (currentStatus !== 'all') {
+                filtered = myResponses.filter(r => {
+                    const s = (r.status || '').toUpperCase();
+                    if (currentStatus === 'in-progress') return s === 'PROCESS';
+                    if (currentStatus === 'review') return s === 'AWAITING_PAYMENT';
+                    if (currentStatus === 'completed') return s === 'DONE';
+                    return true;
+                });
+            }
+
+            const container = document.getElementById('tasksContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state">📭 Нет заданий в этом разделе</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(r => {
+                const task = r.task || {};
+                const s = statusMap[(r.status || '').toUpperCase()] || { label: r.status || '—', css: '' };
+                return `
+                <div class="task-card">
+                    <div class="task-header">
+                        <h3>${task.name || '—'}</h3>
+                        <span class="task-status ${s.css}">${s.label}</span>
+                    </div>
+                    <div class="task-body">
+                        <div class="task-info">
+                            <span>👤 ${task.author || '—'}</span>
+                            <span>💰 ${task.cost ? task.cost.toLocaleString() + ' ₽' : '—'}</span>
+                            <span>💬 ${r.comment || ''}</span>
+                        </div>
+                    </div>
+                    <div class="task-footer">
+                        <button class="btn-small" onclick="viewDetails('${task.id}')">📋 Детали</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.viewDetails = function(taskId) {
+            const r = myResponses.find(r => r.task && r.task.id === taskId);
+            if (!r) return;
+            const t = r.task;
+            alert(`📋 Детали:\n\nЗадание: ${t.name}\nОписание: ${t.description || '—'}\nЗаказчик: ${t.author || '—'}\nБюджет: ${t.cost ? t.cost.toLocaleString() + ' ₽' : '—'}\nВаш комментарий: ${r.comment || '—'}`);
+        };
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentStatus = btn.dataset.status;
+                renderTasks();
+            });
+        });
+
+        document.querySelector('.btn-withdraw').onclick = () => alert('Вывод средств через ЮMoney. Минимальная сумма: 1000 ₽');
+        document.querySelector('.btn-logout').onclick = () => { localStorage.clear(); window.location.href = '../login/login.html'; };
+
+        loadMyTasks();
+    </script>
+</body>
+</html>

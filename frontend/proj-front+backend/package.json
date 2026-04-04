@@ -1,0 +1,16 @@
+{
+  "name": "freelance-job-exchange-proxy",
+  "version": "1.0.0",
+  "description": "Dev proxy server for FreelanceJobExchange",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "http-proxy-middleware": "^3.0.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.59.1"
+  }
+}

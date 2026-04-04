@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фриланс-биржа | Главная</title>
+    <link rel="shortcuy icon" href="pro.png" >
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>ProQuik</h1>
+                <p>Фриланс-биржа нового поколения</p>
+            </div>
+            <div class="auth-buttons">
+                <button class="btn btn-outline">Вход</button>
+                <button class="btn btn-primary">Регистрация</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="hero">
+            <h2>Удаленная работа на ProQuik</h2>
+            <p>Более 1 миллиона исполнителей готовы выполнить ваши задачи качественно и в срок</p>
+            <div class="hero-buttons">
+                <button class="btn btn-large btn-gradient">Разместить заказ</button>
+                <button class="btn btn-large btn-outline" style="border-color: #667eea; color: #667eea;">Найти работу</button>
+            </div>
+        </section>
+
+        <section class="categories-section">
+            <h2 class="section-title">Категории заданий</h2>
+            <div class="categories-grid" id="categoriesGrid"></div>
+        </section>
+
+        <section class="users-section">
+            <h2 class="section-title">Популярные исполнители</h2>
+            <div class="users-grid" id="usersGrid"></div>
+        </section>
+
+        <section class="tasks-section">
+            <div class="tasks-feed">
+                <div class="feed-header">
+                    <h2 style="font-size: 24px;">Актуальные задания</h2>
+                    <div class="filters">
+                        <select class="filter-select" id="categoryFilter">
+                            <option value="all">Все категории</option>
+                        </select>
+                        <select class="filter-select" id="budgetFilter">
+                            <option value="all">Любой бюджет</option>
+                            <option value="0-1000">До 1000 ₽</option>
+                            <option value="1000-5000">1000 - 5000 ₽</option>
+                            <option value="5000+">От 5000 ₽</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="tasksList"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>О проекте</h3>
+                <ul>
+                    <li><a href="#">О нас</a></li>
+                    <li><a href="#">Контакты</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Исполнителям</h3>
+                <ul>
+                    <li><a href="#">Вывод средств</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Заказчикам</h3>
+                <ul>
+                    <li><a href="#">Разместить заказ</a></li>
+                    <li><a href="#">Выбор исполнителя</a></li>
+                    <li><a href="#">Оплата</a></li>
+                </ul>
+            </div>
+            
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 ProQuik - Быстро и профессионально. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

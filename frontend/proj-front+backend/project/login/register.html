@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация | ProQuik</title>
+    <link rel="stylesheet" href="login.css">
+    <style>
+        .register-section {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .role-select {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0;
+        }
+        .role-option {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .role-option.selected {
+            border-color: #667eea;
+            background: #f0f7ff;
+        }
+        .role-option:hover {
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="info-section">
+            <div class="logo">
+                <h1>ProQuik</h1>
+                <p>Фриланс-биржа нового поколения</p>
+            </div>
+            <div class="features">
+                <h2>Присоединяйтесь!</h2>
+                <ul>
+                    <li>✓ Более 1000 исполнителей</li>
+                    <li>✓ Безопасные сделки с ЮMoney</li>
+                    <li>✓ Удобный поиск заказов</li>
+                    <li>✓ Защита ваших средств</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="login-section">
+            <div class="login-form register-section">
+                <h2>Регистрация</h2>
+                
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label>Логин</label>
+                        <input type="text" id="login" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Подтверждение пароля</label>
+                        <input type="password" id="confirmPassword" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Роль</label>
+                        <div class="role-select">
+                            <div class="role-option selected" data-role="CUSTOMER">
+                                🧑‍💼 Заказчик
+                            </div>
+                            <div class="role-option" data-role="CONTRACTOR">
+                                👨‍💻 Исполнитель
+                            </div>
+                        </div>
+                        <input type="hidden" id="role" value="CUSTOMER">
+                    </div>
+                    
+                    <div class="captcha">
+                        <div class="captcha-box">
+                            <input type="checkbox" id="not-robot">
+                            <label for="not-robot">Я не робот</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+                        <button type="button" class="btn btn-outline" id="loginBtn">Вход</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="api/config.js"></script>
+    <script src="api/auth-api.js"></script>
+    <script>
+
+document.querySelectorAll('.role-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+        document.querySelectorAll('.role-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        document.getElementById('role').value = opt.dataset.role;
+    });
+});
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const login = document.getElementById('login').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const role = document.getElementById('role').value;
+    const notRobot = document.getElementById('not-robot').checked;
+    
+    if (!notRobot) {
+        alert('Подтвердите, что вы не робот');
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        alert('Пароли не совпадают');
+        return;
+    }
+    
+    if (password.length < 6) {
+        alert('Пароль должен быть не менее 6 символов');
+        return;
+    }
+    
+    const submitBtn = document.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Регистрация...';
+    submitBtn.disabled = true;
+    
+    try {
+        // 1. Регистрация - ПРАВИЛЬНЫЙ ПУТЬ
+        console.log('1. Отправка запроса на регистрацию...');
+        const registerResponse = await fetch('/authentification/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                login: login,
+                email: email,
+                password: password,
+                role: role
+            })
+        });
+        
+        console.log('Статус регистрации:', registerResponse.status);
+        const registerData = await registerResponse.text();
+        console.log('Регистрация ответ:', registerData);
+        
+        if (!registerResponse.ok) {
+            throw new Error(registerData || 'Ошибка регистрации');
+        }
+        
+        alert('Регистрация успешна! Теперь нужно подтвердить email.');
+        
+        // 2. Вход для получения токена - ПРАВИЛЬНЫЙ ПУТЬ
+        console.log('2. Вход для получения токена...');
+        const loginResponse = await fetch('/authentification/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ login: login, password: password })
+        });
+        
+        const loginData = await loginResponse.json();
+        console.log('Вход:', loginData);
+        
+        if (!loginData.token) {
+            throw new Error('Не удалось получить токен');
+        }
+        
+        // 3. Сохраняем токен
+        localStorage.setItem('access_token', loginData.token);
+        
+        // 4. Отправляем код подтверждения - ПРАВИЛЬНЫЙ ПУТЬ
+        console.log('3. Отправка кода подтверждения...');
+        const confirmResponse = await fetch('/authentification/sendConfirmEmail', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${loginData.token}`
+            }
+        });
+        
+        const confirmData = await confirmResponse.text();
+        console.log('Отправка кода:', confirmData);
+        
+        alert('Код подтверждения отправлен на почту ' + email);
+        
+        // 5. Перенаправляем на страницу подтверждения
+        window.location.href = `confirm-email.html?email=${encodeURIComponent(email)}`;
+        
+    } catch (error) {
+        console.error('Registration error:', error);
+        alert('Ошибка регистрации: ' + error.message);
+    } finally {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+    }
+});
+
+document.getElementById('loginBtn').addEventListener('click', () => {
+    window.location.href = 'login.html';
+});
+    </script>
+</body>
+</html>
